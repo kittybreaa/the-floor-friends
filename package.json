@@ -1,0 +1,15 @@
+{
+  "name": "the-floor-friends",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Online real-photo guessing duel game",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "mongodb": "^6.12.0"
+  }
+}
