@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE FLOOR: FRIENDS</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c16;--panel:#15182a;--line:#292d48;--text:#f7f7ff;--muted:#a5a9c5;--accent:#8b7cff;--cyan:#55d9e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29234d 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(920px,100%);margin:auto;padding:28px 18px 60px}.brand{text-align:center;margin:10px 0 28px}.brand small{color:var(--cyan);letter-spacing:.28em;font-weight:800}.brand h1{font-size:clamp(34px,7vw,62px);line-height:1;margin:10px 0;background:linear-gradient(90deg,#fff,#a99dff,#64e4ed);color:transparent;background-clip:text}.brand p{color:var(--muted);margin:8px 0}
+.card{background:rgba(21,24,42,.94);border:1px solid var(--line);border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 18px 55px #0003}
+h2{font-size:21px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}input{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:#0d1020;color:var(--text);font:inherit;min-width:0}button{border:0;border-radius:12px;padding:13px 18px;font:700 15px inherit;cursor:pointer;background:var(--accent);color:white;min-height:46px}button.secondary{background:#252943;border:1px solid #3a4064}button.good{background:#168c78}button.bad{background:#a6445c}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.muted{color:var(--muted)}.hidden{display:none!important}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{padding:7px 11px;background:#242844;border:1px solid #3b4164;border-radius:99px;font-size:13px}.chip button{min-height:0;padding:0 0 0 8px;background:none;color:#ff9daf}.code{font-size:34px;letter-spacing:.2em;font-weight:900;color:var(--cyan)}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}.player{padding:12px;border-radius:12px;background:#20243d;border:1px solid var(--line)}.player b{display:block}.player span{color:var(--muted);font-size:13px}.photo{width:100%;max-height:430px;object-fit:cover;border-radius:16px;background:#080a12;display:block}.gamehead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.category{color:var(--cyan);font-weight:800;letter-spacing:.08em;text-transform:uppercase}.buzzer{width:100%;font-size:22px;padding:22px;background:linear-gradient(110deg,#7257ed,#a34ed6);margin:14px 0}.status{padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:#d9dcf4;background:#101326;margin:12px 0}.credit{font-size:12px;color:var(--muted);margin-top:8px}.error{color:#ff9dad;min-height:22px;font-size:14px}.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1}@media(max-width:600px){main{padding:16px 12px 40px}.card{padding:17px}.split{grid-template-columns:1fr}.code{font-size:27px}}
+</style>
+</head>
+<body><main>
+<header class="brand"><small>ОНЛАЙН-ИГРА ДЛЯ ДРУЗЕЙ</small><h1>THE FLOOR</h1><p>FRIENDS · Угадай картинку первым</p></header>
+<section id="home">
+<div class="split">
+<div class="card"><h2>Создать комнату</h2><label for="hostName">Твоё имя</label><input id="hostName" maxlength="20" placeholder="Например, Алекс"><label for="categoryInput">Категории (добавляй по одной)</label><div class="row"><input id="categoryInput" maxlength="40" placeholder="Например, животные"><button id="addCategory" type="button">Добавить</button></div><div id="chips" class="chips"></div><button id="create" type="button" style="width:100%">Создать комнату</button></div>
+<div class="card"><h2>Присоединиться</h2><label for="joinName">Твоё имя</label><input id="joinName" maxlength="20" placeholder="Как тебя называть?"><label for="roomCode">Код комнаты</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.18em"><button id="join" type="button" style="width:100%;margin-top:14px">Войти в игру</button></div>
+</div><p id="homeError" class="error" aria-live="polite"></p>
+<div class="card"><h2>Как играть?</h2><p class="muted">Ведущий создаёт комнату и добавляет категории. Друзья подключаются по коду. На экране появляется фотография — первый, кто нажмёт кнопку, отвечает вслух. Ведущий подтверждает ответ и начисляет очко.</p></div>
+</section>
+<section id="room" class="hidden">
+<div class="card"><div class="gamehead"><div><div class="muted">КОД КОМНАТЫ</div><div id="code" class="code"></div></div><div class="muted" id="role"></div></div><p class="muted">Отправь этот код друзьям, чтобы они подключились.</p><h2>Игроки</h2><div id="players" class="players"></div><h2 style="margin-top:22px">Категории</h2><div id="roomCategories" class="chips"></div><button id="start" type="button" style="width:100%;margin-top:12px">Начать игру</button><p id="roomError" class="error" aria-live="polite"></p></div>
+</section>
+<section id="game" class="hidden">
+<div class="card">
+<div class="gamehead"><span class="category" id="gameCategory"></span><span class="muted" id="round"></span></div>
+<div class="timer-label"><span id="timerText">20 секунд</span> · ВРЕМЯ НА ОТВЕТ</div>
+<div class="timer-wrap"><div id="timerBar" class="timer-bar"></div></div>
+<div id="gameStatus" class="status" aria-live="polite">Ждём начало раунда…</div>
+<img id="photo" class="photo" alt="Фотография для угадывания">
+<div id="credit" class="credit"></div>
+<button id="buzz" class="buzzer" type="button">⚡ Я ЗНАЮ ОТВЕТ!</button>
+<div id="judge" class="actions hidden"><button id="correct" class="good" type="button">✓ Верно · +1</button><button id="wrong" class="bad" type="button">Ответ неверный</button></div>
+<button id="next" class="secondary hidden" type="button" style="width:100%;margin-top:10px">Пропустить картинку →</button>
+</div>
+<div class="card"><h2>Таблица лидеров</h2><div id="scoreboard" class="players"></div></div>
+</section>
+<section id="finished" class="hidden"><div class="card"><div class="winner">🏆 ИГРА ОКОНЧЕНА!</div><h2 style="text-align:center">Финальная таблица</h2><div id="finalScores" class="players"></div><button id="backHome" type="button" style="width:100%;margin-top:16px">На главную</button></div></section>
+<p id="globalError" class="error" aria-live="polite"></p>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();
+let categories=[], room=null, isHost=false, myId=null, timerLoop=null, lastRound=-1, audioCtx=null;
+const $=id=>document.getElementById(id);
+function show(id){["home","room","game","finished"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function error(id,msg){$(id).textContent=msg||"";}
+function addCategory(){const v=$("categoryInput").value.trim();if(!v)return;if(categories.length>=12)return error("homeError","Можно добавить не больше 12 категорий.");if(categories.some(x=>x.toLowerCase()===v.toLowerCase()))return error("homeError","Такая категория уже есть.");categories.push(v);$("categoryInput").value="";renderChips();}
+function renderChips(){$("chips").innerHTML="";categories.forEach((c,i)=>{const s=document.createElement("span");s.className="chip";s.textContent=c+" ";const b=document.createElement("button");b.type="button";b.textContent="×";b.setAttribute("aria-label","Удалить "+c);b.onclick=()=>{categories.splice(i,1);renderChips();};s.append(b);$("chips").append(s);});}
+$("addCategory").onclick=addCategory;
+$("categoryInput").addEventListener("keydown",e=>{if(e.key==="Enter")addCategory();});
+$("create").onclick=()=>{error("homeError","");socket.emit("room:create",{name:$("hostName").value,categories},res=>{if(res.error)return error("homeError",res.error);isHost=true;show("room");});};
+$("join").onclick=()=>{error("homeError","");socket.emit("room:join",{name:$("joinName").value,code:$("roomCode").value.trim().toUpperCase()},res=>{if(res.error)return error("homeError",res.error);isHost=false;show("room");});};
+$("start").onclick=()=>{error("roomError","");$("start").disabled=true;socket.emit("game:start",{},res=>{$("start").disabled=false;if(res?.error)error("roomError",res.error);});};
+function sound(kind){
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const now=audioCtx.currentTime, osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  const notes=kind==="win"?[660,880,1100]:kind==="buzz"?[520,390]:[240,180];
+  osc.type="sine";osc.frequency.setValueAtTime(notes[0],now);
+  if(notes[1])osc.frequency.linearRampToValueAtTime(notes[1],now+.13);
+  if(notes[2])osc.frequency.setValueAtTime(notes[2],now+.25);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.38);
+  osc.start(now);osc.stop(now+.4);
+ }catch(e){}
+}
+function startTimer(endAt){
+ if(timerLoop)clearInterval(timerLoop);
+ const tick=()=>{
+  const left=Math.max(0,(endAt-Date.now())/1000);
+  $("timerText").textContent=left.toFixed(1)+" секунд";
+  $("timerBar").style.width=(left/20*100)+"%";
+  if(left<=0){clearInterval(timerLoop);timerLoop=null;}
+ };
+ tick();timerLoop=setInterval(tick,100);
+}
+$("buzz").onclick=()=>{sound("buzz");socket.emit("game:buzz",{},res=>{if(res?.error)error("globalError",res.error);});};
+$("correct").onclick=()=>{sound("win");socket.emit("game:judge",{correct:true});};
+$("wrong").onclick=()=>{sound("lose");socket.emit("game:judge",{correct:false});};
+$("next").onclick=()=>socket.emit("game:next");
+$("backHome").onclick=()=>location.reload();
+socket.on("connect",()=>myId=socket.id);
+socket.on("room:update",r=>{
+ room=r;$("code").textContent=r.code;$("role").textContent=r.hostId===myId?"ТЫ ВЕДУЩИЙ":"ИГРОК";isHost=r.hostId===myId;
+ $("players").innerHTML="";r.players.forEach(p=>{const d=document.createElement("div");d.className="player";d.innerHTML="<b></b><span></span>";d.querySelector("b").textContent=p.name+(p.id===r.hostId?" · ведущий":"");d.querySelector("span").textContent=p.score+" очков";$("players").append(d);});
+ $("roomCategories").innerHTML="";r.categories.forEach(c=>{const d=document.createElement("span");d.className="chip";d.textContent=c;$("roomCategories").append(d);});
+ $("start").classList.toggle("hidden",!isHost||r.status!=="lobby");$("start").disabled=r.players.length<2;
+ if(r.status==="lobby"){show("room");return;}
+ if(r.status==="finished"){if(timerLoop)clearInterval(timerLoop);sound("win");show("finished");$("finalScores").innerHTML="";[...r.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{const d=document.createElement("div");d.className="player";d.textContent=(i===0?"🥇 ":i===1?"🥈 ":i===2?"🥉 ":"")+ (i+1)+". "+p.name+" — "+p.score+" оч."; $("finalScores").append(d);});return;}
+ show("game");if(!r.current)return;
+ $("gameCategory").textContent=r.current.category;$("round").textContent=`Картинка ${r.roundIndex+1} / ${r.totalRounds}`;
+ $("photo").src=r.current.image;$("credit").innerHTML="Фото: "+safeText(r.current.photographer)+" · <a target='_blank' rel='noopener' style='color:#a99dff' href='"+r.current.photoLink+"'>Unsplash</a>";
+ $("gameStatus").textContent=r.message;$("buzz").disabled=!!r.buzzer;$("buzz").textContent=r.buzzer?(r.buzzer.name+" нажал первым!"):"⚡ Я ЗНАЮ ОТВЕТ!";
+ if(r.roundIndex!==lastRound){lastRound=r.roundIndex;$("photo").style.animation="none";void $("photo").offsetWidth;$("photo").style.animation="";if(r.roundEndsAt)startTimer(r.roundEndsAt);}
+ if(r.buzzer&&r.buzzer.id){sound("buzz");}
+ $("judge").classList.toggle("hidden",!isHost||!r.buzzer);$("next").classList.toggle("hidden",!isHost||!!r.buzzer);
+ $("scoreboard").innerHTML="";[...r.players].sort((a,b)=>b.score-a.score).forEach(p=>{const d=document.createElement("div");d.className="player";d.innerHTML="<b></b><span></span>";d.querySelector("b").textContent=p.name;d.querySelector("span").textContent=p.score+" очков";$("scoreboard").append(d);});
+});
+function safeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+socket.on("disconnect",()=>error("globalError","Соединение потеряно. Обнови страницу, чтобы подключиться снова."));
+</script></body></html>
