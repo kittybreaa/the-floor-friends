@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THE FLOOR: FRIENDS</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#151a2b;--line:#303954;--text:#f4f6ff;--muted:#aab3ca;--purple:#8b7cff;--cyan:#62dce8;--red:#ff6b7b;--green:#69dfad}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2c2854 0,transparent 58%),var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}main{width:min(1100px,100%);margin:auto;padding:26px 16px 60px}.brand{text-align:center;margin:8px 0 25px}.brand small{color:var(--cyan);font-weight:800;letter-spacing:.25em}.brand h1{font-size:clamp(42px,8vw,76px);line-height:1;margin:8px 0;letter-spacing:.04em}.brand p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:linear-gradient(145deg,#191f34,#111625);border:1px solid var(--line);border-radius:20px;padding:20px;margin:12px 0;box-shadow:0 12px 35px #0003}.card h2{margin:0 0 14px}label{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--purple)}button{border:0;border-radius:12px;padding:12px 16px;background:var(--purple);color:white;font:700 15px inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#29334e}.good{background:#168c69}.danger{background:#8c3348}.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.hidden{display:none!important}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{background:#252b45;border:1px solid #3b4565;border-radius:99px;padding:6px 11px;font-size:14px}.code{font-size:34px;letter-spacing:.2em;color:var(--cyan);font-weight:900}.players{display:flex;gap:9px;flex-wrap:wrap}.player{padding:10px 13px;border:1px solid var(--line);background:#101629;border-radius:12px}.error{color:#ff9dad;min-height:22px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.photo-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d1323}.photo-card img{width:100%;height:145px;object-fit:cover;display:block}.photo-card .meta{padding:9px}.photo-card small{color:var(--muted)}.answer{display:block;color:var(--green);font-weight:800;margin:5px 0}.photo-card button{padding:7px 10px;margin:5px 3px 0 0;font-size:13px}.photo-card.removed{opacity:.38}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.clock{padding:14px;border-radius:15px;background:#0c1323;border:1px solid var(--line);text-align:center}.clock.active{border:2px solid var(--green);box-shadow:0 0 25px #69dfad22}.clock strong{display:block;font-size:clamp(30px,6vw,48px);font-variant-numeric:tabular-nums}.clock span{color:var(--muted)}.turn{color:var(--cyan);font-weight:800}.game-photo{width:100%;max-height:460px;object-fit:contain;background:#070a12;border-radius:15px;margin-top:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:170px}.status{background:#0d1426;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.credit{font-size:12px;color:var(--muted);margin-top:7px}a{color:#b4aaff}@media(max-width:680px){.grid{grid-template-columns:1fr}.card{padding:16px}.duel{gap:7px}.clock{padding:9px}.code{font-size:27px}}
+/* новый дизайн */
+:root{--bg:#070817;--line:#33407a;--purple:#7c5cff;--cyan:#4ee6ff;--gold:#ffd24a}
+body{background:radial-gradient(ellipse at 50% -10%,#3b2a86 0,transparent 55%),linear-gradient(#6d7cff12 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#6d7cff12 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+.brand h1{font-weight:900;background:linear-gradient(180deg,#fff 30%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #ffd24a55)}
+.card{background:linear-gradient(160deg,#1a2048ee,#0e1230ee);box-shadow:0 18px 45px #0006,inset 0 1px 0 #ffffff14}
+button{background:linear-gradient(135deg,#8d6bff,#5b45e0);transition:transform .12s,filter .12s}
+button:not(:disabled):hover{filter:brightness(1.18);transform:translateY(-2px)}button:not(:disabled):active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.secondary{background:#29345f}.good{background:linear-gradient(135deg,#19b884,#0d7a5a)}.danger{background:linear-gradient(135deg,#e0486a,#8c2342)}
+.actions button{padding:17px;font-size:17px}
+.clock{position:relative;overflow:hidden}.clock.active{border-color:var(--gold);box-shadow:0 0 30px #ffd24a40}
+.clock strong{color:#fff}.clock .bar{position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--cyan)}
+.clock.low strong{color:#ff6b7b;animation:pulse 1s infinite}.clock.low .bar{background:#ff6b7b}
+.game-photo{border:2px solid var(--line);box-shadow:0 0 40px #7c5cff33;animation:pop .3s ease-out}
+.photo-card{transition:border-color .15s}.photo-card:hover{border-color:var(--cyan)}
+.player{border-radius:99px}#result{font-size:clamp(28px,6vw,46px);color:var(--gold)}
+#reveal{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;width:min(560px,92%);text-align:center;padding:18px;border-radius:18px;background:#10153a;border:2px solid var(--gold);box-shadow:0 0 40px #ffd24a66;font-size:clamp(22px,5vw,32px);font-weight:900;pointer-events:none}
+.variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:9px}.photo-card .variants button{margin:0;padding:6px}.photo-card .variants img{width:100%;height:120px;object-fit:contain;display:block}
+#packList .card p{margin:6px 0}.photo-card .meta input{padding:9px}.gallery{margin-bottom:10px}
+#mute{position:fixed;right:12px;top:12px;z-index:5;padding:8px 12px}
+@keyframes pulse{50%{opacity:.45}}@keyframes pop{from{opacity:0;transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><button id="mute" class="secondary" aria-label="Звук">🔊</button><div id="reveal" class="hidden" role="status"></div><main>
+<header class="brand"><small>ОНЛАЙН-ДУЭЛЬ ДЛЯ ДРУЗЕЙ</small><h1>THE FLOOR</h1><p>FRIENDS · Угадай изображение, пока не закончилось твоё время</p></header>
+<section id="home"><button id="openPacks" style="width:100%;font-size:18px;padding:16px">📦 Галерея паков</button><div class="grid"><div class="card"><h2>Создать комнату · ведущий</h2><label>Твоё имя</label><input id="hostName" maxlength="20" placeholder="Имя ведущего"><label>Категории (по одной)</label><div class="row"><input id="catInput" placeholder="Например: инструменты"><button id="addCat">Добавить</button></div><div id="cats" class="chips"></div><div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px"><label>Или загрузить готовый пак (.json)</label><input id="packFile" type="file" accept=".json,application/json"><p id="packInfo" class="muted">Формат: название пака → категории → список слов. Можно использовать пример пака.</p><a href="/sample-pack.json" download>Скачать пример готового пака</a></div><button id="create" style="width:100%;margin-top:14px">Создать комнату</button></div><div class="card"><h2>Присоединиться</h2><label>Твоё имя</label><input id="joinName" maxlength="20" placeholder="Твоё имя"><label>Код комнаты</label><input id="joinCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button id="join" style="width:100%;margin-top:14px">Войти</button></div></div><p id="homeError" class="error"></p><div class="card"><h2>Правила дуэли</h2><p class="muted">Ведущий выбирает категории и проверяет найденные фотографии. Каждая категория — отдельная дуэль: игроки меняются, первыми выходят те, кто играл меньше. Каждую дуэль запускает ведущий. У каждого 60 секунд личного времени. После правильного ответа ход и картинка переходят сопернику. При пасе ведущий нажимает кнопку: все видят ответ, часы игрока идут ещё 3 секунды, затем он получает новую картинку. Кто первым потратит всё время — проиграл дуэль. В конце побеждает тот, у кого больше побед.</p></div></section>
+<section id="packs" class="hidden"><div class="toolbar"><button id="packsBack" class="secondary">← На главную</button><button id="newPack" class="good">+ Создать пак</button></div><p id="packsError" class="error"></p><div id="packList"></div></section>
+<section id="editor" class="hidden"><div class="card"><div class="toolbar"><button id="editorBack" class="secondary">← К галерее</button></div><label>Название пака</label><input id="packName" maxlength="80"><label>Автор</label><input id="packAuthor" maxlength="30"><label>Новая категория</label><div class="row"><input id="newCatName" maxlength="60" placeholder="Например: животные"><button id="addPackCat">Добавить</button></div><label>Открыть пак из файла</label><input id="importPack" type="file" accept=".json,application/json"></div><div id="editorCats"></div><p id="editorError" class="error"></p><div class="toolbar"><button id="savePack" class="good">Опубликовать в галерею</button><button id="exportPack" class="secondary">Скачать копию (.json)</button></div></section>
+<section id="room" class="hidden"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><div class="muted">КОД КОМНАТЫ</div><div id="roomCode" class="code"></div></div><div id="role" class="muted"></div><button id="leaveRoom" class="secondary">Выйти из комнаты</button></div><p class="muted">Отправь код друзьям. Ведущий не участвует в случайной дуэли.</p><h2>Игроки</h2><div id="players" class="players"></div></div>
+<div id="hostPanel" class="card"><h2>1. Подобрать фотографии</h2><p class="muted">Для каждого слова сначала ищется изображение из статьи в Википедии (для английских запросов сначала английская). Если его нет, поиск продолжается в Wikimedia Commons, затем в Openverse. Проверь, что на фото действительно нужный предмет: каталог не гарантирует идеального совпадения. Можно заменить фото, убрать его и расставить сложность кнопками ↑ и ↓.</p><div id="searchControls"></div><div class="toolbar"><button id="searchAll">Найти фотографии по категориям</button><button id="startGame" class="good" disabled>К дуэлям</button></div><p id="searchStatus" class="muted"></p><p class="credit"><a href="https://www.pexels.com" target="_blank" rel="noopener">Photos provided by Pexels</a></p><div id="gallery" class="gallery"></div><p id="roomError" class="error"></p></div>
+<div id="guestPanel" class="card hidden"><h2>Ожидание ведущего</h2><p class="muted">Ведущий подбирает фотографии и проверяет их. Когда он начнёт дуэль, два случайных игрока получат по 60 секунд.</p></div></section>
+<section id="ready" class="hidden"><div class="card" style="text-align:center"><p id="readyPrev" class="muted"></p><div id="readyRound" class="turn"></div><h2 id="readyCategory"></h2><h2 id="readyPair"></h2><button id="begin" class="good">▶ Начать</button><p id="readyWait" class="muted">Ждём, когда ведущий нажмёт «Начать».</p><div id="readyScores" class="muted"></div><p id="readyError" class="error"></p></div></section>
+<section id="game" class="hidden"><div class="card"><div class="duel"><div id="clock0" class="clock"><span id="name0">Игрок 1</span><strong id="time0">60.0</strong><span>секунд</span><i class="bar" id="bar0"></i></div><div id="clock1" class="clock"><span id="name1">Игрок 2</span><strong id="time1">60.0</strong><span>секунд</span><i class="bar" id="bar1"></i></div></div><div id="gameStatus" class="status"></div><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span id="category" class="turn"></span><span id="progress" class="muted"></span></div><img id="gameImage" class="game-photo" alt="Фотография для угадывания"><div id="photoCredit" class="credit"></div><div id="hostAnswer" class="status hidden"></div><div class="actions"><button id="pass" class="danger">ПАС · 3 секунды</button><button id="correct" class="good hidden">✓ Верно</button><button id="incorrect" class="danger hidden">✕ Неверно</button></div><p id="gameError" class="error"></p></div></section>
+<section id="finished" class="hidden"><div class="card" style="text-align:center"><h1>ИГРА ОКОНЧЕНА</h1><h2 id="result"></h2><p id="finalMessage" class="muted"></p><div id="credits" class="credit"></div><button onclick="location.reload()">На главную</button></div></section>
+</main><script src="/socket.io/socket.io.js"></script><script>
+const socket=io();const $=id=>document.getElementById(id);let roomToken='';try{roomToken=sessionStorage.getItem('tff_room_token')||'';}catch(e){}let cats=[],room=null,me=null,isHost=false,deck=[],tickState=null,searchBusy=false,loadedPack=null;
+function show(id){['home','packs','editor','room','ready','game','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function err(id,msg){$(id).textContent=msg||'';}
+function addCat(){let v=$('catInput').value.trim();if(!v)return;if(cats.length>=12)return err('homeError','Максимум 12 категорий.');if(cats.some(x=>x.toLowerCase()===v.toLowerCase()))return err('homeError','Такая категория уже добавлена.');cats.push(v);$('catInput').value='';renderCats();}
+function renderCats(){$('cats').innerHTML='';cats.forEach((c,i)=>{let s=document.createElement('span');s.className='chip';s.textContent=c+' ';let b=document.createElement('button');b.textContent='×';b.className='secondary';b.onclick=()=>{cats.splice(i,1);renderCats();};s.append(b);$('cats').append(s);});}
+$('addCat').onclick=addCat;$('catInput').addEventListener('keydown',e=>{if(e.key==='Enter')addCat();});
+$('packFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];loadedPack=null;
+  if(!file){$('packInfo').textContent='Пак не выбран.';return;}
+  try{
+    if(file.size>300000)throw new Error('Файл слишком большой. Максимум 300 КБ.');
+    const data=JSON.parse(await file.text());
+    if(!data||!Array.isArray(data.categories)||!data.categories.length)throw new Error('В файле должен быть массив categories.');
+    const items=[];const packCats=[];
+    for(const category of data.categories){
+      const categoryName=String(category.name||'').trim();
+      if(!categoryName||!Array.isArray(category.words))continue;
+      packCats.push(categoryName);
+      for(const word of category.words){
+        const item=typeof word==='string'?{answer:word,searchTerm:word}:{answer:word.answer,searchTerm:word.searchTerm||word.query||word.answer};
+        if(item.answer&&item.searchTerm)items.push({category:categoryName,answer:String(item.answer).trim(),searchTerm:String(item.searchTerm).trim(),image:String(word.image||'').trim()});
+      }
+    }
+    if(!items.length)throw new Error('В паке нет слов.');
+    if(items.length>1000)throw new Error('В одном паке максимум 1000 слов.');
+    loadedPack={name:String(data.name||file.name),categories:packCats,items};cats=packCats.slice(0,12);renderCats();
+    $('packInfo').textContent=`Загружен пак «${loadedPack.name}»: ${packCats.length} категорий, ${items.length} слов. При создании комнаты он будет использован.`;
+  }catch(error){loadedPack=null;$('packInfo').textContent=error.message;err('homeError','Не удалось загрузить пак: '+error.message);}
+});
+$('create').onclick=()=>{err('homeError','');if(!cats.length)return err('homeError','Добавь категории вручную или загрузи готовый пак.');socket.emit('room:create',{name:$('hostName').value,categories:cats,packItems:loadedPack?.items||[]},r=>{if(r.error)return err('homeError',r.error);isHost=true;roomToken=r.token;try{sessionStorage.setItem('tff_room_token',r.token);sessionStorage.setItem('tff_room_code',r.code);sessionStorage.setItem('tff_room_name',$('hostName').value);}catch(e){}});};
+$('join').onclick=()=>{err('homeError','');const code=$('joinCode').value.trim().toUpperCase();socket.emit('room:join',{name:$('joinName').value,code,token:roomToken},r=>{if(r.error)return err('homeError',r.error);roomToken=r.token||roomToken;try{sessionStorage.setItem('tff_room_token',roomToken);sessionStorage.setItem('tff_room_code',code);sessionStorage.setItem('tff_room_name',$('joinName').value);}catch(e){}});};
+function renderSearchControls(){let root=$('searchControls');root.innerHTML='';room.categories.forEach((c,i)=>{let p=document.createElement('p');p.className='chip';p.textContent='Категория: '+c;root.append(p);});}
+$('searchAll').onclick=async()=>{if(searchBusy)return;searchBusy=true;$('searchAll').disabled=true;err('roomError','');let found=[];try{if(loadedPack?.items?.length){const all=loadedPack.items;const batchSize=5;const errors=new Set();for(let offset=0;offset<all.length;offset+=batchSize){const batch=all.slice(offset,offset+batchSize);$('searchStatus').textContent=`Ищем изображения в русской Википедии и фотокаталогах: ${Math.min(offset+batch.length,all.length)} из ${all.length} слов…`;const wiki=await wikiBatch(batch.filter(x=>!hasImage(x)));const wanted=batch.filter(x=>!hasImage(x));let r={ok:true},data={images:[]};if(wanted.length){r=await fetch('/api/pack-images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:wanted})});data=await r.json();}(data.errors||[]).forEach(x=>errors.add(x));if(!r.ok)throw new Error(data.error||`Ошибка поиска в партии ${Math.floor(offset/batchSize)+1}`);const byAnswer=new Map((data.images||[]).map(x=>[`${x.category}\n${x.answer}`,x]));for(const item of batch){const image=hasImage(item)?ownImage(item,item.image):pickBest(byAnswer.get(`${item.category}\n${item.answer}`),wiki.get(`${item.category}\n${item.answer}`));if(image)found.push({...image,keep:true});else found.push({id:`missing-${offset}-${found.length}`,category:item.category,answer:item.answer,searchTerm:item.searchTerm,image:'',photographer:'',photoLink:'',source:'Не найдено',license:'Нужно повторить поиск или подобрать вручную',keep:false,missing:true});}deck=found.slice();renderGallery();}if(errors.size)err('roomError','Ошибки источников: '+[...errors].join('; ')); }else{for(const category of room.categories){$('searchStatus').textContent=`Ищем изображения категории «${category}»…`;const r=await fetch('/api/images?q='+encodeURIComponent(category));const data=await r.json();if(!r.ok)throw new Error(data.error||'Ошибка поиска');found.push(...data.images.map(x=>({...x,keep:true})));}}deck=found;renderGallery();syncDeck();const missing=deck.filter(x=>x.missing).length;$('searchStatus').textContent=`Обработано слов: ${loadedPack?.items?.length||found.length}. Найдено фотографий: ${deck.length-missing}. Не найдено: ${missing}. Проверь каждую карточку перед игрой.`;}catch(e){err('roomError',e.message);$('searchStatus').textContent=`Поиск остановлен. Уже найдено фотографий: ${found.length}. Нажми поиск ещё раз после исправления проблемы.`;deck=found;renderGallery();}finally{searchBusy=false;$('searchAll').disabled=false;}};
+function ownImage(item,url){return {id:'own-'+url,category:item.category,answer:item.answer,searchTerm:item.searchTerm,image:url,photographer:'не указан',photoLink:url,source:'Своя ссылка',license:'Проверь сам',keep:true};}
+// Поиск по точному названию статьи Википедии прямо из браузера ведущего (без ключей).
+async function wikiBatch(items){
+  const found=new Map();
+  if(!items.length)return found;
+  const params=new URLSearchParams({action:'query',format:'json',origin:'*',redirects:'1',titles:items.map(x=>x.answer.replace(/\|/g,' ')).join('|'),
+    prop:'pageimages',piprop:'thumbnail|name',pithumbsize:'960',pilimit:'50'});
+  try{
+    const res=await fetch('https://ru.wikipedia.org/w/api.php?'+params,{signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const q=(await res.json()).query||{};
+    const step=(list,title)=>list?.find(x=>x.from===title)?.to||title;
+    const pages=Object.values(q.pages||{});
+    for(const item of items){
+      const title=step(q.redirects,step(q.normalized,item.answer.replace(/\|/g,' ')));
+      const page=pages.find(p=>p.title===title);
+      if(!page?.thumbnail||/\.svg$/i.test(page.pageimage||''))continue;
+      const file='https://ru.wikipedia.org/wiki/File:'+encodeURIComponent(page.pageimage);
+      found.set(`${item.category}\n${item.answer}`,{id:'ruwiki-'+page.pageid,category:item.category,answer:item.answer,searchTerm:item.searchTerm,
+        image:page.thumbnail.source,photographer:'см. страницу файла',photoLink:file,source:'Википедия',license:'см. страницу файла'});
+    }
+  }catch(e){console.warn('Википедия из браузера:',e.message);}
+  return found;
+}
+function hasImage(x){return !!x.image&&(x.image.startsWith('https://')||x.image.startsWith('/packimg/'));}
+function pickBest(server,wiki){return server?.source==='Pexels'?server:wiki||server;}
+async function showVariants(x,i,card,button){
+  const open=card.querySelector('.variants');if(open){open.remove();card.style.gridColumn='';return;}
+  button.disabled=true;button.textContent='Ищу…';err('roomError','');
+  try{
+    const [r,wiki]=await Promise.all([fetch('/api/alternatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:x.searchTerm||x.answer,answer:x.answer,category:x.category})}),wikiBatch([x])]);
+    const data=await r.json();if(!r.ok)throw new Error(data.error||'Ошибка поиска');
+    const list=[...wiki.values(),...data.images].filter((y,n,a)=>a.findIndex(z=>z.image===y.image)===n);
+    if(!list.length)throw new Error((data.errors||[]).join('; ')||'Вариантов не нашлось.');
+    const box=document.createElement('div');box.className='variants';
+    for(const y of list){const b=document.createElement('button');b.className='secondary';const img=document.createElement('img');img.src=y.image;img.alt=y.title||x.answer;img.loading='lazy';img.onerror=()=>b.remove();b.append(img,y.source);
+      b.onclick=()=>{deck[i]={...y,answer:x.answer,category:x.category,searchTerm:x.searchTerm,difficulty:x.difficulty,keep:x.missing?true:x.keep};renderGallery();syncDeck();};box.append(b);}
+    card.style.gridColumn='1/-1';card.append(box);
+  }catch(e){err('roomError',x.answer+': '+e.message);}
+  finally{button.disabled=false;button.textContent='Выбрать фото';}
+}
+function syncDeck(){const chosen=deck.filter(x=>x.keep).map(({keep,...x})=>x);$('startGame').disabled=chosen.length<2;socket.emit('deck:set',{deck:chosen},r=>{if(r?.error)err('roomError',r.error);else $('searchStatus').textContent=`Одобрено фотографий: ${r.count}. Порядок в списке — от лёгких к сложным. Перед игрой проверь каждую карточку.`;});}
+function renderGallery(){let root=$('gallery');root.innerHTML='';deck.forEach((x,i)=>{let card=document.createElement('div');card.className='photo-card'+(x.keep?'':' removed');let img=document.createElement('img');if(x.image)img.src=x.image;else{img.alt='Фотография не найдена';img.style.display='none';}img.alt=x.answer||x.category;let meta=document.createElement('div');meta.className='meta';let title=document.createElement('b');title.textContent=x.answer||'Ответ не указан';if(x.missing)title.textContent+=' · ФОТО НЕ НАЙДЕНО';let category=document.createElement('small');category.textContent='Категория: '+x.category;let answer=document.createElement('span');answer.className='answer';answer.textContent='Поиск: '+(x.searchTerm||x.answer||'');let small=document.createElement('small');small.textContent='Автор: '+x.photographer+' · '+(x.source||'фотокаталог');let license=document.createElement('small');license.textContent='Лицензия: '+(x.license||'проверь на странице источника');meta.append(title,category,answer,small,license,document.createElement('br'));let toggle=document.createElement('button');toggle.className=x.keep?'danger':'good';toggle.textContent=x.keep?'Убрать':'Оставить';toggle.disabled=!x.image;toggle.onclick=()=>{x.keep=!x.keep;renderGallery();syncDeck();};let up=document.createElement('button');up.className='secondary';up.textContent='↑';up.disabled=i===0;up.onclick=()=>{[deck[i-1],deck[i]]=[deck[i],deck[i-1]];renderGallery();syncDeck();};let down=document.createElement('button');down.className='secondary';down.textContent='↓';down.disabled=i===deck.length-1;down.onclick=()=>{[deck[i+1],deck[i]]=[deck[i],deck[i+1]];renderGallery();syncDeck();};let replace=document.createElement('button');replace.className='secondary';replace.textContent='Выбрать фото';replace.onclick=()=>showVariants(x,i,card,replace);let own=document.createElement('button');own.className='secondary';own.textContent='Своя ссылка';own.onclick=()=>{const url=(prompt('Прямая ссылка на картинку (https://…)')||'').trim();if(!url)return;if(!url.startsWith('https://'))return err('roomError','Ссылка должна начинаться с https://');deck[i]=ownImage(x,url);renderGallery();syncDeck();};let link=document.createElement('a');link.href=x.photoLink;link.target='_blank';link.rel='noopener';link.textContent='Источник и лицензия';link.style.marginLeft='6px';meta.append(toggle,replace,own,up,down);if(x.photoLink)meta.append(link);card.append(img,meta);root.append(card);});}
+$('begin').onclick=()=>socket.emit('duel:begin',{},r=>{if(r?.error)err('readyError',r.error);});
+function scoreText(r){return 'Победы: '+[...r.scores].sort((a,b)=>b.wins-a.wins).map(p=>p.name+' — '+p.wins).join(', ');}
+$('startGame').onclick=()=>socket.emit('game:start',{},r=>{if(r?.error)err('roomError',r.error);});
+$('pass').onclick=()=>socket.emit('duel:pass',{},r=>{if(r?.error)err('gameError',r.error);});$('correct').onclick=()=>socket.emit('duel:correct',{},r=>{if(r?.error)err('gameError',r.error);});$('incorrect').onclick=()=>socket.emit('duel:incorrect',{},r=>{if(r?.error)err('gameError',r.error);});
+function fmt(ms){return Math.max(0,ms/1000).toFixed(1);}
+function drawTimer(data){if(!room||!room.duel)return;room.activeId=data.activeId;room.remaining=data.remaining;room.duel.forEach((id,i)=>{$('time'+i).textContent=fmt(data.remaining[id]??60000);$('clock'+i).classList.toggle('active',id===data.activeId);});const active=room.players.find(p=>p.id===data.activeId);$('gameStatus').textContent=active?`Ходит: ${active.name}`:'';$('pass').classList.toggle('hidden',!isHost);['pass','correct','incorrect'].forEach(id=>$(id).disabled=!!room.passing);$('correct').classList.toggle('hidden',!isHost);$('incorrect').classList.toggle('hidden',!isHost);}
+$('leaveRoom').onclick=()=>{show('home');err('homeError','Ты вышел(а) из экрана комнаты. Для возврата введи её код и то же имя на этом устройстве.');};
+socket.on('connect',()=>{me=socket.id;let code='',name='';try{code=sessionStorage.getItem('tff_room_code')||'';name=sessionStorage.getItem('tff_room_name')||'';}catch(e){}if(code&&name&&roomToken){socket.emit('room:join',{code,name,token:roomToken},r=>{if(r.error)err('homeError','Не удалось вернуться в комнату: '+r.error);});}});
+socket.on('room:update',r=>{room=r;isHost=r.hostId===me;$('roomCode').textContent=r.code;$('role').textContent=isHost?'ТЫ ВЕДУЩИЙ':'ИГРОК';$('players').innerHTML='';r.players.forEach(p=>{let d=document.createElement('div');d.className='player';d.textContent=p.name+(p.isHost?' · ведущий':'')+(p.online===false?' · переподключается…':'');$('players').append(d);});if(r.status==='lobby'){show('room');$('hostPanel').classList.toggle('hidden',!isHost);$('guestPanel').classList.toggle('hidden',isHost);if(isHost){renderSearchControls();if(!deck.length&&!searchBusy&&loadedPack?.items.every(hasImage))$('searchAll').click();}return;}if(r.status==='ready'){show('ready');const name=id=>r.players.find(p=>p.id===id)?.name||'Игрок';$('readyPrev').textContent=r.message||'';$('readyRound').textContent=`Дуэль ${r.round} из ${r.totalRounds}`;$('readyCategory').textContent='Категория: '+r.category;$('readyPair').textContent=r.duel.map(name).join(' против ');$('readyScores').textContent=scoreText(r);$('begin').classList.toggle('hidden',!isHost);$('readyWait').classList.toggle('hidden',isHost);err('readyError','');return;}if(r.status==='finished'){show('finished');const top=Math.max(0,...r.scores.map(p=>p.wins)),best=r.scores.filter(p=>top&&p.wins===top).map(p=>p.name);$('result').textContent=best.length>1?'Ничья: '+best.join(', '):best.length?'Победитель игры: '+best[0]:'Игра завершена';$('finalMessage').textContent=(r.message||'')+' '+scoreText(r);$('credits').innerHTML=r.credits.map((x,i)=>'<div>'+(i+1)+'. '+safe(x.photographer||'')+' · <a target="_blank" rel="noopener" href="'+safe(x.photoLink||'')+'">'+safe(x.source||'Источник')+'</a></div>').join('');return;}show('game');$('hostAnswer').classList.toggle('hidden',!isHost);const d=r.duel||[];d.forEach((id,i)=>{let p=r.players.find(x=>x.id===id);$('name'+i).textContent=p?.name||'Игрок';$('time'+i).textContent=fmt(r.remaining[id]??60000);});$('category').textContent=`${r.category} · дуэль ${r.round} из ${r.totalRounds}`;$('progress').textContent=`Изображение ${r.imageIndex+1} / ${r.deck.length}`;let current=r.deck[r.imageIndex];if(current){$('gameImage').src=current.image;$('photoCredit').textContent='Авторы фото появятся после дуэли.';}$('gameStatus').textContent=r.message;drawTimer({activeId:r.activeId,remaining:r.remaining});});
+socket.on('host:answer',data=>{if(isHost && data?.answer && room?.status==='playing'){$('hostAnswer').textContent='Ответ для ведущего: '+data.answer;$('hostAnswer').classList.remove('hidden');}else{$('hostAnswer').classList.add('hidden');}});socket.on('timer:tick',drawTimer);function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}socket.on('disconnect',()=>err('gameError','Соединение потеряно. Идёт попытка переподключения…'));
+// --- звуки (генерируются браузером, файлы не нужны) ---
+let audio=null,muted=false,lastState=null,lastTick=0;
+try{muted=localStorage.getItem('muted')==='1';}catch(e){}
+function unlock(){if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(C)audio=new C();}if(audio?.state==='suspended')audio.resume();}
+document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
+function tone(freq,start=0,len=.15,type='sine',vol=.18){if(muted||!audio)return;const t=audio.currentTime+start,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len);}
+const sounds={click:()=>tone(520,0,.06,'triangle',.08),start:()=>[392,523,659,784].forEach((f,i)=>tone(f,i*.11,.2,'triangle')),correct:()=>{tone(660,0,.12);tone(990,.1,.25);},wrong:()=>tone(150,0,.35,'sawtooth',.12),pass:()=>{tone(440,0,.12,'square',.07);tone(294,.12,.2,'square',.07);},tick:()=>tone(1100,0,.05,'square',.06),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.28,'triangle'))};
+function drawMute(){$('mute').textContent=muted?'🔇':'🔊';}drawMute();
+$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('muted',muted?'1':'0');}catch(e){}drawMute();};
+document.addEventListener('click',e=>{if(e.target.closest('button'))sounds.click();});
+socket.on('room:update',r=>{const prev=lastState;lastState={status:r.status,index:r.imageIndex};if(!prev)return;if(r.status==='finished'&&prev.status!=='finished')sounds.win();else if(r.status==='playing'&&prev.status!=='playing')sounds.start();else if(r.status==='ready'&&prev.status==='playing')sounds.win();});
+function drawBars(data){if(!room?.duel)return;room.duel.forEach((id,i)=>{const left=data.remaining[id]??60000;$('bar'+i).style.width=Math.max(0,Math.min(100,left/600))+'%';$('clock'+i).classList.toggle('low',left<=10000);});const left=data.remaining[data.activeId];if(left>0&&left<=10000){const s=Math.ceil(left/1000);if(s!==lastTick){lastTick=s;sounds.tick();}}else lastTick=0;}
+socket.on('timer:tick',drawBars);socket.on('room:update',r=>{if(r.status==='playing')drawBars({activeId:r.activeId,remaining:r.remaining});});
+// --- Галерея и редактор паков ---
+let draft={name:'',author:'',categories:[]};
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function el(tag,cls,textValue){const e=document.createElement(tag);if(cls)e.className=cls;if(textValue!==undefined)e.textContent=textValue;return e;}
+function btn(label,cls,onclick){const b=el('button',cls,label);b.onclick=onclick;return b;}
+async function api(url,method='GET',body){const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let data={};try{data=await r.json();}catch(e){}if(!r.ok)throw new Error(data.error||'Ошибка сервера '+r.status);return data;}
+async function openPacks(){
+  show('packs');err('packsError','');const root=$('packList');root.textContent='Загружаю…';
+  try{
+    const {packs}=await api('/api/packs');const mine=store.get('myPacks',{});root.textContent=packs.length?'':'Паков пока нет. Создай первый!';
+    for(const p of packs){
+      const card=el('div','card');card.append(el('h2','',p.name),el('p','muted',`Автор: ${p.author} · слов: ${p.words}`),el('p','',p.categories.join(' · ')));
+      const bar=el('div','toolbar');bar.append(btn('▶ Играть','good',()=>usePack(p.id)));
+      if(mine[p.id])bar.append(btn('Изменить','secondary',()=>editPack(p.id)),btn('Удалить','danger',async()=>{if(!confirm(`Удалить пак «${p.name}»?`))return;try{await api('/api/packs/'+p.id,'DELETE',{key:mine[p.id]});openPacks();}catch(e){err('packsError',e.message);}}));
+      card.append(bar);root.append(card);
+    }
+  }catch(e){root.textContent='';err('packsError',e.message);}
+}
+async function usePack(id){
+  try{
+    const p=await api('/api/packs/'+id);const categories=[...new Set(p.items.map(x=>x.category))];
+    loadedPack={name:p.name,categories,items:p.items.map(x=>({...x,searchTerm:x.answer}))};cats=categories.slice(0,12);renderCats();
+    $('packInfo').textContent=`Выбран пак «${p.name}»: ${categories.length} категорий, ${p.items.length} слов. Введи имя и создай комнату.`;
+    show('home');$('hostName').focus();
+  }catch(e){err('packsError',e.message);}
+}
+async function editPack(id){
+  try{
+    const p=await api('/api/packs/'+id);
+    draft={id,key:store.get('myPacks',{})[id],name:p.name,author:p.author,categories:[...new Set(p.items.map(x=>x.category))].map(name=>({name,words:p.items.filter(x=>x.category===name).map(x=>({answer:x.answer,image:x.image}))}))};
+    openEditor();
+  }catch(e){err('packsError',e.message);}
+}
+function keepDraft(){store.set('packDraft',draft);}
+function openEditor(){show('editor');err('editorError','');$('packName').value=draft.name;$('packAuthor').value=draft.author;renderEditor();keepDraft();}
+// Уменьшает картинку до 900px и отправляет на сервер.
+async function uploadImage(source){
+  const image=new Image();const url=typeof source==='string'?source:URL.createObjectURL(source);
+  await new Promise((ok,fail)=>{image.onload=ok;image.onerror=()=>fail(new Error('Не удалось открыть картинку. Попробуй JPG или PNG.'));image.src=url;});
+  const scale=Math.min(1,900/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  if(typeof source!=='string')URL.revokeObjectURL(url);
+  return (await api('/api/upload','POST',{data:canvas.toDataURL('image/jpeg',.85)})).url;
+}
+function renderEditor(){
+  const root=$('editorCats');root.textContent='';
+  draft.categories.forEach((category,ci)=>{
+    const box=el('div','card');const head=el('div','row');const title=el('input');title.value=category.name;title.maxLength=60;title.oninput=()=>{category.name=title.value;keepDraft();};
+    head.append(title,btn('Удалить категорию','danger',()=>{if(!confirm('Удалить категорию со всеми словами?'))return;draft.categories.splice(ci,1);renderEditor();keepDraft();}));box.append(head);
+    const grid=el('div','gallery');
+    category.words.forEach((word,wi)=>{
+      const card=el('div','photo-card');if(word.image){const img=el('img');img.src=word.image;img.alt=word.answer;card.append(img);}
+      const meta=el('div','meta');const input=el('input');input.placeholder='Слово (ответ)';input.value=word.answer;input.maxLength=100;input.oninput=()=>{word.answer=input.value;keepDraft();};
+      const set=url=>{word.image=url;renderEditor();keepDraft();};
+      const file=el('input');file.type='file';file.accept='image/*';file.className='hidden';
+      file.onchange=async()=>{if(!file.files[0])return;try{err('editorError','');set(await uploadImage(file.files[0]));}catch(e){err('editorError',e.message);}};
+      const wiki=btn('Из Википедии','secondary',async()=>{
+        const answer=word.answer.trim();if(!answer)return err('editorError','Сначала напиши слово.');
+        wiki.disabled=true;err('editorError','');const found=[...(await wikiBatch([{category:'',answer}])).values()][0];wiki.disabled=false;
+        if(found)set(found.image);else err('editorError',`В Википедии нет картинки для «${answer}». Уточни название или загрузи свою.`);
+      });
+      meta.append(input,file,btn('Своя картинка','secondary',()=>file.click()),wiki,btn('Убрать','danger',()=>{category.words.splice(wi,1);renderEditor();keepDraft();}));
+      card.append(meta);grid.append(card);
+    });
+    box.append(grid,btn('+ Слово','good',()=>{category.words.push({answer:'',image:''});renderEditor();keepDraft();}));root.append(box);
+  });
+}
+function draftItems(){return draft.categories.flatMap(c=>c.words.map(w=>({category:c.name.trim(),answer:w.answer.trim(),image:w.image})));}
+$('openPacks').onclick=openPacks;$('packsBack').onclick=()=>show('home');$('editorBack').onclick=openPacks;
+$('newPack').onclick=()=>{const saved=store.get('packDraft',null);if(saved&&saved.categories?.length&&confirm('Продолжить незаконченный пак?'))draft=saved;else draft={name:'',author:'',categories:[]};openEditor();};
+$('packName').oninput=()=>{draft.name=$('packName').value;keepDraft();};$('packAuthor').oninput=()=>{draft.author=$('packAuthor').value;keepDraft();};
+$('addPackCat').onclick=()=>{const name=$('newCatName').value.trim();if(!name)return;if(draft.categories.length>=12)return err('editorError','Максимум 12 категорий.');if(draft.categories.some(c=>c.name.toLowerCase()===name.toLowerCase()))return err('editorError','Такая категория уже есть.');draft.categories.push({name,words:[{answer:'',image:''}]});$('newCatName').value='';renderEditor();keepDraft();};
+$('savePack').onclick=async()=>{
+  const items=draftItems(),bad=items.filter(x=>!x.answer||!x.image||!x.category);
+  if(bad.length)return err('editorError',`Заполни все слова: без названия или картинки — ${bad.length}.`);
+  $('savePack').disabled=true;
+  try{const r=await api('/api/packs','POST',{id:draft.id,key:draft.key,name:draft.name,author:draft.author,items});const mine=store.get('myPacks',{});mine[r.id]=r.key;store.set('myPacks',mine);draft={name:'',author:'',categories:[]};keepDraft();openPacks();}
+  catch(e){err('editorError',e.message);}finally{$('savePack').disabled=false;}
+};
+// Копия пака в файле: переживёт перезапуск сервера.
+$('exportPack').onclick=async()=>{
+  try{
+    const categories=[];
+    for(const c of draft.categories){const words=[];for(const w of c.words){let image=w.image;
+      if(image.startsWith('/packimg/')){const r=await fetch(image);if(!r.ok)throw new Error('Картинка пропала с сервера: '+w.answer);const blob=await r.blob();image=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(blob);});}
+      words.push({answer:w.answer,image});}categories.push({name:c.name,words});}
+    const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({name:draft.name,author:draft.author,categories})],{type:'application/json'}));a.download=(draft.name||'pack')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }catch(e){err('editorError',e.message);}
+};
+$('importPack').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());if(!Array.isArray(data.categories))throw new Error('В файле нет категорий.');
+    const categories=[];
+    for(const c of data.categories.slice(0,12)){const words=[];for(const w of c.words||[]){const word=typeof w==='string'?{answer:w}:w;let image=String(word.image||'');
+      if(image.startsWith('data:'))image=await uploadImage(image);words.push({answer:String(word.answer||''),image});}categories.push({name:String(c.name||''),words});}
+    draft={name:String(data.name||''),author:String(data.author||''),categories};openEditor();
+  }catch(error){err('editorError',error.message);}
+};
+// --- ответ для всех ---
+let revealTimer;
+socket.on('reveal',data=>{sounds[data.kind]?.();const box=$('reveal');box.textContent=(data.kind==='pass'?'Пас! Это: ':data.kind==='correct'?'Верно! Это: ':'Это было: ')+data.answer;box.classList.remove('hidden');clearTimeout(revealTimer);revealTimer=setTimeout(()=>box.classList.add('hidden'),3000);});
+</script></body></html>
