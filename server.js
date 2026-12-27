@@ -157,7 +157,7 @@ io.on('connection',socket=>{
   socket.on('room:create',({name,categories,packItems},cb)=>{
     const n=String(name||'').trim().slice(0,20);const cats=[...new Set((Array.isArray(categories)?categories:[]).map(x=>String(x).trim().slice(0,60)).filter(Boolean))].slice(0,12);
     if(!n||!cats.length)return cb?.({error:'Введи имя ведущего и хотя бы одну категорию.'});
-    const safePack=Array.isArray(packItems)?packItems.slice(0,100).map(x=>({category:String(x.category||'Пак').slice(0,60),answer:String(x.answer||'').slice(0,100),searchTerm:String(x.searchTerm||x.answer||'').slice(0,120)})).filter(x=>x.answer&&x.searchTerm):[];
+    const safePack=Array.isArray(packItems)?packItems.slice(0,1000).map(x=>({category:String(x.category||'Пак').slice(0,60),answer:String(x.answer||'').slice(0,100),searchTerm:String(x.searchTerm||x.answer||'').slice(0,120)})).filter(x=>x.answer&&x.searchTerm):[];
     const code=makeCode();const room={code,hostId:socket.id,players:new Map(),categories:cats,packItems:safePack,deck:[],status:'lobby',duel:[],imageIndex:0,remaining:{},activeId:null,turnStartedAt:null,clock:null,message:'Ждём игроков'};
     room.players.set(socket.id,{id:socket.id,name:n});rooms.set(code,room);socket.join(code);cb?.({code});emitRoom(room);
   });
@@ -169,7 +169,7 @@ io.on('connection',socket=>{
   socket.on('deck:set',({deck},cb)=>{
     const room=[...rooms.values()].find(r=>r.hostId===socket.id);if(!room||room.status!=='lobby')return cb?.({error:'Только ведущий может подготовить картинки.'});
     if(!Array.isArray(deck))return cb?.({error:'Некорректный список картинок.'});
-    const clean=deck.slice(0,100).filter(x=>x&&typeof x.image==='string'&&x.image.startsWith('https://')).map((x,i)=>({id:String(x.id||i),category:String(x.category||'Категория').slice(0,60),answer:String(x.answer||x.category||'Ответ').slice(0,100),image:x.image,photographer:String(x.photographer||'Unsplash').slice(0,100),photographerLink:String(x.photographerLink||x.photoLink||'https://commons.wikimedia.org').slice(0,500),photoLink:String(x.photoLink||'https://commons.wikimedia.org').slice(0,500),license:String(x.license||'Проверь лицензию в источнике').slice(0,120),licenseLink:String(x.licenseLink||x.photoLink||'https://commons.wikimedia.org').slice(0,500),source:String(x.source||'Wikimedia Commons').slice(0,60),title:String(x.title||'').slice(0,180),difficulty:Number(x.difficulty||i+1)}));
+    const clean=deck.slice(0,1000).filter(x=>x&&typeof x.image==='string'&&x.image.startsWith('https://')).map((x,i)=>({id:String(x.id||i),category:String(x.category||'Категория').slice(0,60),answer:String(x.answer||x.category||'Ответ').slice(0,100),image:x.image,photographer:String(x.photographer||'Unsplash').slice(0,100),photographerLink:String(x.photographerLink||x.photoLink||'https://commons.wikimedia.org').slice(0,500),photoLink:String(x.photoLink||'https://commons.wikimedia.org').slice(0,500),license:String(x.license||'Проверь лицензию в источнике').slice(0,120),licenseLink:String(x.licenseLink||x.photoLink||'https://commons.wikimedia.org').slice(0,500),source:String(x.source||'Wikimedia Commons').slice(0,60),title:String(x.title||'').slice(0,180),difficulty:Number(x.difficulty||i+1)}));
     if(clean.length<2)return cb?.({error:'Оставь хотя бы 2 подходящие картинки.'});room.deck=clean;room.message=`Подготовлено картинок: ${clean.length}`;emitRoom(room);cb?.({ok:true,count:clean.length});
   });
   socket.on('game:start',(_,cb)=>{
