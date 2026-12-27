@@ -1,0 +1,26 @@
+{
+  "name": "Демо-пак THE FLOOR: FRIENDS",
+  "categories": [
+    {
+      "name": "Овощи и фрукты",
+      "words": ["Банан", "Яблоко", "Огурец", "Морковь", "Ананас"]
+    },
+    {
+      "name": "Профессии",
+      "words": [
+        {"answer": "Врач", "searchTerm": "physician"},
+        {"answer": "Пожарный", "searchTerm": "firefighter"},
+        {"answer": "Повар", "searchTerm": "chef"},
+        {"answer": "Строитель", "searchTerm": "construction worker"}
+      ]
+    },
+    {
+      "name": "Сериалы",
+      "words": [
+        {"answer": "Во все тяжкие", "searchTerm": "Breaking Bad television series"},
+        {"answer": "Друзья", "searchTerm": "Friends sitcom television series"},
+        {"answer": "Игра престолов", "searchTerm": "Game of Thrones television series"}
+      ]
+    }
+  ]
+}
