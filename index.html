@@ -35,7 +35,7 @@ $('packFile').addEventListener('change',async e=>{
       }
     }
     if(!items.length)throw new Error('В паке нет слов.');
-    if(items.length>100)throw new Error('В одном паке максимум 100 слов.');
+    if(items.length>1000)throw new Error('В одном паке максимум 1000 слов.');
     loadedPack={name:String(data.name||file.name),categories:packCats,items};cats=packCats.slice(0,12);renderCats();
     $('packInfo').textContent=`Загружен пак «${loadedPack.name}»: ${packCats.length} категорий, ${items.length} слов. При создании комнаты он будет использован.`;
   }catch(error){loadedPack=null;$('packInfo').textContent=error.message;err('homeError','Не удалось загрузить пак: '+error.message);}
