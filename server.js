@@ -102,7 +102,7 @@ app.delete('/api/packs/:id',async(req,res)=>{
 const rooms = new Map();
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function makeCode(){ let c; do { c=Array.from({length:5},()=>alphabet[crypto.randomInt(alphabet.length)]).join(''); } while(rooms.has(c)); return c; }
-function players(room){ return [...room.players.values()].map(p=>({id:p.id,name:p.name,isHost:p.id===room.hostId,online:p.online!==false})); }
+function players(room){ return [...room.players.entries()].map(([key,p])=>({id:p.id||key,name:p.name,isHost:key===room.hostId||p.id===room.hostId,online:p.online!==false})); }
 const RECONNECT_GRACE_MS=120000;
 function reconnectPlayer(room, oldId, socket, token){
   const player=room.players.get(oldId); if(!player)return false;
@@ -124,7 +124,7 @@ function publicRoom(room){
   if(room.status==='playing' && room.activeId && room.turnStartedAt){
     remaining[room.activeId]=Math.max(0,remaining[room.activeId]-(now-room.turnStartedAt));
   }
-  return {code:room.code,hostId:room.hostId,players:players(room),categories:room.categories,status:room.status,passing:!!room.passing,category:room.category||'',round:(room.round||0)+1,totalRounds:room.rounds?.length||0,scores:candidatesOf(room).map(id=>({name:nameOf(room,id),wins:room.wins?.[id]||0})),credits:room.status==='finished'?room.credits||[]:[],playerMode:room.playerMode||'auto',candidates:candidatesOf(room).map(id=>({id,name:nameOf(room,id)})),imageIndex:room.imageIndex,winnerId:room.winnerId||null,loserId:room.loserId||null,
+  return {code:room.code,name:room.name||room.code,visibility:room.visibility||'private',hostId:room.hostId,players:players(room),categories:room.categories,status:room.status,passing:!!room.passing,category:room.category||'',round:(room.round||0)+1,totalRounds:room.rounds?.length||0,scores:candidatesOf(room).map(id=>({name:nameOf(room,id),wins:room.wins?.[id]||0})),credits:room.status==='finished'?room.credits||[]:[],playerMode:room.playerMode||'auto',candidates:candidatesOf(room).map(id=>({id,name:nameOf(room,id)})),imageIndex:room.imageIndex,winnerId:room.winnerId||null,loserId:room.loserId||null,
     deck:room.deck.map((x,i)=>({id:x.id,category:x.category,image:x.image,...(room.status==='finished'?{photographer:x.photographer,photoLink:x.photoLink,source:x.source}:{}),order:i+1})),
     duel:room.duel,activeId:room.activeId,remaining,passPenaltyMs:3000,message:room.message};
 }
@@ -132,7 +132,7 @@ function emitRoom(room){io.to(room.code).emit('room:update',publicRoom(room)); i
 function stopClock(room){clearTimeout(room.passTimer);room.passing=false;if(room.clock){clearInterval(room.clock);room.clock=null;}}
 // Серия: по одной дуэли на каждую категорию, между дуэлями ждём ведущего.
 function nameOf(room,id){return room.players.get(id)?.name||room.names?.[id]||'—';}
-function candidatesOf(room){return [...room.players.keys()].filter(id=>id!==room.hostId);}
+function candidatesOf(room){return [...room.players.entries()].filter(([key,p])=>key!==room.hostId&&p.id!==room.hostId&&p.online!==false).map(([key,p])=>p.id||key);}
 function prepareDuel(room,previous=''){
   const ids=candidatesOf(room);
   if(ids.length<2){room.status='finished';room.message=`${previous} Осталось меньше двух игроков.`;emitRoom(room);return;}
@@ -391,11 +391,20 @@ app.post('/api/alternatives',async(req,res)=>{
 });
 
 io.on('connection',socket=>{
-  socket.on('room:create',({name,categories,packItems,playerMode},cb)=>{
+  socket.on('rooms:list',({query}={},cb)=>{
+    const q=String(query||'').trim().toLowerCase();
+    const list=[...rooms.values()]
+      .filter(room=>room.visibility==='public'&&room.status==='lobby')
+      .map(room=>({name:room.name||('Комната '+room.code),code:room.code,players:candidatesOf(room).length}))
+      .filter(room=>!q||room.name.toLowerCase().includes(q)||room.code.toLowerCase().includes(q))
+      .sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+    cb?.({rooms:list});
+  });
+  socket.on('room:create',({name,roomName,visibility,categories,packItems,playerMode},cb)=>{
     const n=String(name||'').trim().slice(0,20);const cats=[...new Set((Array.isArray(categories)?categories:[]).map(x=>String(x).trim().slice(0,60)).filter(Boolean))].slice(0,12);
     if(!n||!cats.length)return cb?.({error:'Введи имя ведущего и хотя бы одну категорию.'});
     const safePack=Array.isArray(packItems)?packItems.slice(0,1000).map(x=>({category:String(x.category||'Пак').slice(0,60),answer:String(x.answer||'').slice(0,100),searchTerm:String(x.searchTerm||x.answer||'').slice(0,120)})).filter(x=>x.answer&&x.searchTerm):[];
-    const code=makeCode(),token=crypto.randomBytes(24).toString('hex');const room={playerMode:playerMode==='manual'?'manual':'auto',code,hostId:socket.id,players:new Map(),categories:cats,packItems:safePack,deck:[],status:'lobby',duel:[],imageIndex:0,remaining:{},activeId:null,turnStartedAt:null,clock:null,message:'Ждём игроков'};
+    const code=makeCode(),token=crypto.randomBytes(24).toString('hex');const room={name:String(roomName||'').trim().slice(0,60)||'Комната '+code,visibility:visibility==='public'?'public':'private',playerMode:playerMode==='manual'?'manual':'auto',code,hostId:socket.id,players:new Map(),categories:cats,packItems:safePack,deck:[],status:'lobby',duel:[],imageIndex:0,remaining:{},activeId:null,turnStartedAt:null,clock:null,message:'Ждём игроков'};
     room.players.set(socket.id,{id:socket.id,name:n,token,online:true});rooms.set(code,room);socket.join(code);cb?.({code,token,role:'host'});emitRoom(room);
   });
   socket.on('room:join',({code,name,token},cb)=>{
@@ -423,7 +432,7 @@ io.on('connection',socket=>{
   });
   socket.on('game:start',(_,cb)=>{
     const room=[...rooms.values()].find(r=>r.hostId===socket.id);if(!room||room.status!=='lobby')return cb?.({error:'Начать игру может только ведущий.'});
-    if(candidatesOf(room).length<2)return cb?.({error:'Нужны ведущий и минимум два игрока для дуэли.'});if(room.deck.length<1)return cb?.({error:'Сначала найди хотя бы одну картинку.'});
+    if(candidatesOf(room).length<2)return cb?.({error:`Для дуэли нужны ведущий и 2 игрока. Сейчас игроков: ${candidatesOf(room).length}. Переподключи участников, если кто-то отображается в комнате, но не учитывается.`});if(room.deck.length<1)return cb?.({error:'Сначала найди хотя бы одну картинку.'});
     room.allDeck=room.deck;room.rounds=[...new Set(room.allDeck.map(x=>x.category))];room.round=0;room.wins={};room.played={};room.credits=[];
     room.names=Object.fromEntries([...room.players.values()].map(p=>[p.id,p.name]));
     room.nextDuel=null;prepareDuel(room);cb?.({ok:true});
