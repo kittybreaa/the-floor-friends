@@ -162,6 +162,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button id="profileToggle" class="secondary" type="button" aria-expanded="false" style="position:fixed;left:16px;top:16px;z-index:8;padding:8px 12px;font-size:13px">👤 Профиль</button>
 <div id="audioControls"><button id="musicToggle" class="secondary" type="button" aria-label="Музыка">🎵 Вкл.</button><button id="fxToggle" class="secondary" type="button" aria-label="Звуковые эффекты">🔊 Вкл.</button></div>
 <div id="reveal" class="hidden" role="status"></div>
+<div class="card" id="profileCard" style="display:none;position:fixed;left:16px;top:62px;z-index:20;margin:0;width:min(360px,calc(100vw - 32px));max-width:360px;max-height:calc(100vh - 76px);overflow:auto;box-shadow:0 16px 48px #0009">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0">Твой профиль</h2><button id="profileClose" class="secondary" type="button" style="padding:5px 9px">✕</button></div>
+  <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap">
+    <img id="profileAvatarPreview" alt="Аватар" src="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #9b6bff;background:#242038;visibility:hidden">
+    <div style="flex:1;min-width:180px">
+      <label for="profileNick">Никнейм</label><input id="profileNick" maxlength="20" placeholder="Как тебя будут видеть">
+      <label for="profileAvatarFile">Аватарка</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    </div>
+  </div>
+  <p class="muted" style="margin:8px 0 0">Ник и аватар будут использоваться при создании комнаты и входе в игру.</p>
+  <p id="profileError" class="error"></p>
+</div>
 <main>
   <nav id="historyNav" class="hidden">
     <button id="navBack" class="secondary" disabled>← Назад</button>
@@ -176,18 +188,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       </div>
       <p class="brand-tagline">ОНЛАЙН-ДУЭЛЬ ДЛЯ ДРУЗЕЙ</p>
     </div>
-    <div class="card" id="profileCard" style="display:none;position:fixed;left:16px;top:58px;z-index:9;margin:0;width:min(360px,calc(100vw - 32px));max-width:360px;max-height:calc(100vh - 76px);overflow:auto;box-shadow:0 16px 48px #0009">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0">Твой профиль</h2><button id="profileClose" class="secondary" type="button" style="padding:5px 9px">✕</button></div>
-  <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap">
-    <img id="profileAvatarPreview" alt="Аватар" src="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #9b6bff;background:#242038;visibility:hidden">
-    <div style="flex:1;min-width:180px">
-      <label for="profileNick">Никнейм</label><input id="profileNick" maxlength="20" placeholder="Как тебя будут видеть">
-      <label for="profileAvatarFile">Аватарка</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-    </div>
-  </div>
-  <p class="muted" style="margin:8px 0 0">Ник и аватар будут использоваться при создании комнаты и входе в игру.</p>
-  <p id="profileError" class="error"></p>
-</div>
+    
 <div class="mode-divider">Выберите режим игры</div>
     <div class="menu-stack">
       <button id="menuCreate" class="menu-btn purple" type="button"><span class="ico">👑</span><span class="txt">Создать комнату</span></button>
@@ -515,10 +516,13 @@ $('join').onclick = () => {
   });
 };
 function leaveRoom(){
-  socket.emit('room:leave', {}, () => {
-    try{ sessionStorage.removeItem('tff_room_token'); sessionStorage.removeItem('tff_room_code'); }catch(e){}
+  const finishLeave=()=>{
+    try{sessionStorage.removeItem('tff_room_token');sessionStorage.removeItem('tff_room_code');}catch(e){}
     location.reload();
-  });
+  };
+  if(!socket.connected){finishLeave();return;}
+  socket.emit('room:leave',{},r=>{if(r?.error)err('gameError',r.error);finishLeave();});
+  setTimeout(finishLeave,1200);
 }
 $('leaveRoom').onclick = leaveRoom;
 $('leaveDuringGame').onclick = () => { if(confirm('Выйти из комнаты?')) leaveRoom(); };
@@ -622,6 +626,7 @@ function drawTimer(data){
 }
 
 socket.on('connect', () => { me = socket.id; refreshPublicRooms(); });
+socket.on('room:closed',()=>{try{sessionStorage.removeItem('tff_room_token');sessionStorage.removeItem('tff_room_code');}catch(e){}alert('Ведущий закрыл комнату.');location.reload();});
 socket.on('room:update', r => {
   room = r; isHost = r.hostId === me;
   $('roomCode').textContent = r.code; $('role').textContent = isHost ? 'ВЕДУЩИЙ' : 'ИГРОК';

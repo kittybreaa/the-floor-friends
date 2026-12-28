@@ -125,7 +125,7 @@ function publicRoom(room){
   if(room.status==='playing' && room.activeId && room.turnStartedAt){
     remaining[room.activeId]=Math.max(0,remaining[room.activeId]-(now-room.turnStartedAt));
   }
-  return {code:room.code,name:room.name||room.code,visibility:room.visibility||'private',hostId:room.hostId,players:players(room),categories:room.categories,status:room.status,passing:!!room.passing,category:room.category||'',round:(room.round||0)+1,totalRounds:room.rounds?.length||0,scores:candidatesOf(room).map(id=>({name:nameOf(room,id),wins:room.wins?.[id]||0})),credits:room.status==='finished'?room.credits||[]:[],playerMode:room.playerMode||'auto',candidates:candidatesOf(room).map(id=>({id,name:nameOf(room,id)})),imageIndex:room.imageIndex,winnerId:room.winnerId||null,loserId:room.loserId||null,
+  return {code:room.code,name:room.name||room.code,visibility:room.visibility||'private',hostId:room.hostId,players:players(room),categories:room.categories,status:room.status,passing:!!room.passing,paused:!!room.paused,category:room.category||'',round:(room.round||0)+1,totalRounds:room.rounds?.length||0,scores:candidatesOf(room).map(id=>({name:nameOf(room,id),wins:room.wins?.[id]||0})),credits:room.status==='finished'?room.credits||[]:[],playerMode:room.playerMode||'auto',candidates:candidatesOf(room).map(id=>({id,name:nameOf(room,id)})),imageIndex:room.imageIndex,winnerId:room.winnerId||null,loserId:room.loserId||null,
     deck:room.deck.map((x,i)=>({id:x.id,category:x.category,image:x.image,...(room.status==='finished'?{photographer:x.photographer,photoLink:x.photoLink,source:x.source}:{}),order:i+1})),
     duel:room.duel,activeId:room.activeId,remaining,passPenaltyMs:3000,message:room.message};
 }
@@ -453,18 +453,65 @@ io.on('connection',socket=>{
     room.clock=setInterval(()=>{if(room.status!=='playing'||!room.activeId||!room.turnStartedAt)return;const left=room.remaining[room.activeId]-(Date.now()-room.turnStartedAt);if(left<=0){room.remaining[room.activeId]=0;finish(room,room.activeId);}else io.to(room.code).emit('timer:tick',{activeId:room.activeId,remaining:{...room.remaining,[room.activeId]:left}});},100);
     cb?.({ok:true});
   });
+  socket.on('game:pause',(_,cb)=>{
+    const room=[...rooms.values()].find(r=>r.hostId===socket.id);
+    if(!room||room.status!=='playing')return cb?.({error:'Пауза доступна ведущему во время дуэли.'});
+    if(room.passing)return cb?.({error:'Дождись окончания паса.'});
+    if(!room.paused){
+      settleActive(room);room.paused=true;room.message='Игра на паузе.';
+      emitRoom(room);return cb?.({ok:true,paused:true});
+    }
+    room.paused=false;
+    if(room.activeId)startTurn(room,room.activeId,'Игра продолжается!');
+    else emitRoom(room);
+    cb?.({ok:true,paused:false});
+  });
+  socket.on('game:skip-round',(_,cb)=>{
+    const room=[...rooms.values()].find(r=>r.hostId===socket.id);
+    if(!room||!['playing','ready','selecting'].includes(room.status))return cb?.({error:'Пропустить раунд может только ведущий.'});
+    stopClock(room);settleActive(room);room.paused=false;room.passing=false;
+    room.activeId=null;room.turnStartedAt=null;room.winnerId=null;room.loserId=null;
+    if((room.round||0)+1<(room.rounds||[]).length){
+      room.round++;room.nextDuel=null;prepareDuel(room,'Ведущий пропустил раунд.');
+    }else{
+      room.status='finished';room.message='Игра завершена: ведущий пропустил последний раунд.';emitRoom(room);
+    }
+    cb?.({ok:true});
+  });
+  socket.on('room:leave',(_,cb)=>{
+    const room=[...rooms.values()].find(r=>r.players.has(socket.id));
+    if(!room){cb?.({ok:true});return;}
+    if(socket.id===room.hostId){
+      stopClock(room);rooms.delete(room.code);io.to(room.code).emit('room:closed',{message:'Ведущий закрыл комнату.'});
+      for(const id of room.players.keys())io.sockets.sockets.get(id)?.leave(room.code);
+      cb?.({ok:true,closed:true});return;
+    }
+    const leaving=room.players.get(socket.id);
+    if(room.status==='playing'&&room.duel.includes(socket.id)){
+      settleActive(room);room.players.delete(socket.id);stopClock(room);
+      const opponent=room.duel.find(id=>id!==socket.id);
+      if(opponent&&room.players.has(opponent))endDuel(room,opponent,`Игрок ${leaving?.name||'Участник'} покинул комнату.`);
+      else {room.status='lobby';room.activeId=null;room.message='Игрок вышел из комнаты.';emitRoom(room);}
+    }else{
+      room.players.delete(socket.id);emitRoom(room);
+    }
+    socket.leave(room.code);cb?.({ok:true});
+  });
   socket.on('duel:correct',(_,cb)=>{
+    const pausedRoom=[...rooms.values()].find(r=>r.duel?.includes(socket.id)&&r.status==='playing');if(pausedRoom?.paused)return cb?.({error:'Игра на паузе.'});
     const room=[...rooms.values()].find(r=>r.hostId===socket.id);if(!room||room.status!=='playing'||!room.activeId)return cb?.({error:'Сейчас нельзя подтвердить ответ.'});
     if(room.passing)return cb?.({error:'Подожди, идёт пас.'});
     reveal(room,'correct');switchAfterAction(room,`Верно! Следующая картинка. Ход переходит сопернику.`);cb?.({ok:true});
   });
   socket.on('duel:incorrect',(_,cb)=>{
+    const pausedRoom=[...rooms.values()].find(r=>r.duel?.includes(socket.id)&&r.status==='playing');if(pausedRoom?.paused)return cb?.({error:'Игра на паузе.'});
     const room=[...rooms.values()].find(r=>r.hostId===socket.id);if(!room||room.status!=='playing'||!room.activeId)return cb?.({error:'Сейчас нельзя отметить ответ.'});
     if(room.passing)return cb?.({error:'Подожди, идёт пас.'});
     reveal(room,'wrong');switchAfterAction(room,'Ответ неверный. Следующая картинка — ход соперника.');cb?.({ok:true});
   });
   // Пас нажимает только ведущий. Часы игрока идут все 3 секунды, потом он получает новую картинку.
   socket.on('duel:pass',(_,cb)=>{
+    const pausedRoom=[...rooms.values()].find(r=>r.duel?.includes(socket.id)&&r.status==='playing');if(pausedRoom?.paused)return cb?.({error:'Игра на паузе.'});
     const room=[...rooms.values()].find(r=>r.hostId===socket.id&&r.status==='playing');if(!room||!room.activeId)return cb?.({error:'Пас может нажать только ведущий во время дуэли.'});
     if(room.passing)return cb?.({error:'Пас уже идёт.'});
     room.passing=true;room.message='Пас! 3 секунды…';reveal(room,'pass');emitRoom(room);
