@@ -102,7 +102,8 @@ app.delete('/api/packs/:id',async(req,res)=>{
 const rooms = new Map();
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function makeCode(){ let c; do { c=Array.from({length:5},()=>alphabet[crypto.randomInt(alphabet.length)]).join(''); } while(rooms.has(c)); return c; }
-function players(room){ return [...room.players.entries()].map(([key,p])=>({id:p.id||key,name:p.name,isHost:key===room.hostId||p.id===room.hostId,online:p.online!==false})); }
+function cleanAvatar(value){const v=String(value||'');return /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=180000?v:'';}
+function players(room){ return [...room.players.entries()].map(([key,p])=>({id:p.id||key,name:p.name,avatar:p.avatar||'',isHost:key===room.hostId||p.id===room.hostId,online:p.online!==false})); }
 const RECONNECT_GRACE_MS=120000;
 function reconnectPlayer(room, oldId, socket, token){
   const player=room.players.get(oldId); if(!player)return false;
@@ -400,14 +401,14 @@ io.on('connection',socket=>{
       .sort((a,b)=>a.name.localeCompare(b.name,'ru'));
     cb?.({rooms:list});
   });
-  socket.on('room:create',({name,roomName,visibility,categories,packItems,playerMode},cb)=>{
+  socket.on('room:create',({name,avatar,roomName,visibility,categories,packItems,playerMode},cb)=>{
     const n=String(name||'').trim().slice(0,20);const cats=[...new Set((Array.isArray(categories)?categories:[]).map(x=>String(x).trim().slice(0,60)).filter(Boolean))].slice(0,12);
     if(!n||!cats.length)return cb?.({error:'Введи имя ведущего и хотя бы одну категорию.'});
     const safePack=Array.isArray(packItems)?packItems.slice(0,1000).map(x=>({category:String(x.category||'Пак').slice(0,60),answer:String(x.answer||'').slice(0,100),searchTerm:String(x.searchTerm||x.answer||'').slice(0,120)})).filter(x=>x.answer&&x.searchTerm):[];
     const code=makeCode(),token=crypto.randomBytes(24).toString('hex');const room={name:String(roomName||'').trim().slice(0,60)||'Комната '+code,visibility:visibility==='public'?'public':'private',playerMode:playerMode==='manual'?'manual':'auto',code,hostId:socket.id,players:new Map(),categories:cats,packItems:safePack,deck:[],status:'lobby',duel:[],imageIndex:0,remaining:{},activeId:null,turnStartedAt:null,clock:null,message:'Ждём игроков'};
-    room.players.set(socket.id,{id:socket.id,name:n,token,online:true});rooms.set(code,room);socket.join(code);cb?.({code,token,role:'host'});emitRoom(room);
+    room.players.set(socket.id,{id:socket.id,name:n,avatar:cleanAvatar(avatar),token,online:true});rooms.set(code,room);socket.join(code);cb?.({code,token,role:'host'});emitRoom(room);
   });
-  socket.on('room:join',({code,name,token},cb)=>{
+  socket.on('room:join',({code,name,avatar,token},cb)=>{
     const room=rooms.get(String(code||'').trim().toUpperCase());const n=String(name||'').trim().slice(0,20),resumeToken=String(token||'');
     if(!room)return cb?.({error:'Комната не найдена.'});
     if(!n)return cb?.({error:'Введи имя.'});
@@ -421,7 +422,7 @@ io.on('connection',socket=>{
     if(room.players.size>=11)return cb?.({error:'Максимум 10 игроков плюс ведущий.'});
     if([...room.players.values()].some(p=>p.name.toLowerCase()===n.toLowerCase()))return cb?.({error:'Это имя уже занято.'});
     const newToken=crypto.randomBytes(24).toString('hex');
-    room.players.set(socket.id,{id:socket.id,name:n,token:newToken,online:true});socket.join(room.code);
+    room.players.set(socket.id,{id:socket.id,name:n,avatar:cleanAvatar(avatar),token:newToken,online:true});socket.join(room.code);
     cb?.({ok:true,code:room.code,token:newToken,role:'player'});emitRoom(room);
   });
   socket.on('deck:set',({deck},cb)=>{

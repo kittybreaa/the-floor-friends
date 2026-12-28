@@ -175,7 +175,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
       </div>
       <p class="brand-tagline">ОНЛАЙН-ДУЭЛЬ ДЛЯ ДРУЗЕЙ</p>
     </div>
-    <div class="mode-divider">Выберите режим игры</div>
+    <div class="card" id="profileCard" style="margin:14px auto;max-width:620px">
+  <h2>Твой профиль</h2>
+  <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap">
+    <img id="profileAvatarPreview" alt="Аватар" src="" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #9b6bff;background:#242038;visibility:hidden">
+    <div style="flex:1;min-width:180px">
+      <label for="profileNick">Никнейм</label><input id="profileNick" maxlength="20" placeholder="Как тебя будут видеть">
+      <label for="profileAvatarFile">Аватарка</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    </div>
+  </div>
+  <p class="muted" style="margin:8px 0 0">Ник и аватар будут использоваться при создании комнаты и входе в игру.</p>
+  <p id="profileError" class="error"></p>
+</div>
+<div class="mode-divider">Выберите режим игры</div>
     <div class="menu-stack">
       <button id="menuCreate" class="menu-btn purple" type="button"><span class="ico">👑</span><span class="txt">Создать комнату</span></button>
       <button id="menuJoin" class="menu-btn cyan" type="button"><span class="ico">🔑</span><span class="txt">Войти в комнату</span></button>
@@ -450,10 +462,33 @@ $('packFile').addEventListener('change', async e => {
   } catch(errMsg){ err('createError', errMsg.message); }
 });
 
+let profileAvatar='';
+function loadProfile(){
+  try{$('profileNick').value=localStorage.getItem('tff_profile_nick')||'';profileAvatar=localStorage.getItem('tff_profile_avatar')||'';}catch(e){}
+  if(profileAvatar){$('profileAvatarPreview').src=profileAvatar;$('profileAvatarPreview').style.visibility='visible';}
+}
+$('profileNick').addEventListener('input',()=>{try{localStorage.setItem('tff_profile_nick',$('profileNick').value.trim().slice(0,20));}catch(e){}});
+$('profileAvatarFile').addEventListener('change',()=>{
+  const file=$('profileAvatarFile').files?.[0];if(!file)return;
+  if(file.size>2*1024*1024){err('profileError','Аватарка должна быть не больше 2 МБ.');return;}
+  if(!/^image\\/(png|jpeg|webp|gif)$/.test(file.type)){err('profileError','Выбери PNG, JPG, WEBP или GIF.');return;}
+  const reader=new FileReader();reader.onload=()=>{
+    const img=new Image();img.onload=()=>{
+      const c=document.createElement('canvas');c.width=160;c.height=160;const x=c.getContext('2d);
+      const scale=Math.max(160/img.width,160/img.height),w=img.width*scale,hh=img.height*scale;
+      x.drawImage(img,(160-w)/2,(160-hh)/2,w,hh);
+      profileAvatar=c.toDataURL('image/jpeg',0.78);
+      try{localStorage.setItem('tff_profile_avatar',profileAvatar);}catch(e){err('profileError','Не удалось сохранить аватар в браузере.');}
+      $('profileAvatarPreview').src=profileAvatar;$('profileAvatarPreview').style.visibility='visible';err('profileError','');
+    };img.src=reader.result;
+  };reader.readAsDataURL(file);
+});
+function profileName(fallback){return $('profileNick').value.trim().slice(0,20)||fallback||'';}
+loadProfile();
 $('create').onclick = () => {
   err('createError','');
   if(!cats.length) return err('createError','Добавь категорию или пак.');
-  socket.emit('room:create', { name: $('hostName').value, roomName: $('roomName').value, visibility: $('roomVisibility').value, categories: cats, packItems: loadedPack?.items || [], playerMode: $('playerMode').value }, r => {
+  socket.emit('room:create', { name: profileName($('hostName').value), avatar:profileAvatar, roomName: $('roomName').value, visibility: $('roomVisibility').value, categories: cats, packItems: loadedPack?.items || [], playerMode: $('playerMode').value }, r => {
     if(r?.error) return err('createError', r.error);
     isHost = true; roomToken = r.token;
     try{ sessionStorage.setItem('tff_room_token', r.token); sessionStorage.setItem('tff_room_code', r.code); }catch(e){}
@@ -462,7 +497,7 @@ $('create').onclick = () => {
 $('join').onclick = () => {
   err('joinError','');
   const code = $('joinCode').value.trim().toUpperCase();
-  socket.emit('room:join', { name: $('joinName').value, code, token: roomToken }, r => {
+  socket.emit('room:join', { name: profileName($('joinName').value), avatar:profileAvatar, code, token: roomToken }, r => {
     if(r?.error) return err('joinError', r.error);
     roomToken = r.token || roomToken;
     try{ sessionStorage.setItem('tff_room_token', roomToken); sessionStorage.setItem('tff_room_code', code); }catch(e){}
@@ -579,7 +614,7 @@ socket.on('connect', () => { me = socket.id; refreshPublicRooms(); });
 socket.on('room:update', r => {
   room = r; isHost = r.hostId === me;
   $('roomCode').textContent = r.code; $('role').textContent = isHost ? 'ВЕДУЩИЙ' : 'ИГРОК';
-  $('players').innerHTML = ''; r.players.forEach(p => { const d = document.createElement('div'); d.className = 'player'; d.textContent = p.name + (p.isHost?' · ведущий':'') + (p.online===false?' · оффлайн':''); $('players').append(d); });
+  $('players').innerHTML = ''; r.players.forEach(p => { const d = document.createElement('div'); d.className = 'player'; d.style.display='flex';d.style.alignItems='center';d.style.gap='9px';if(p.avatar){const a=document.createElement('img');a.src=p.avatar;a.alt='';a.style.cssText='width:34px;height:34px;border-radius:50%;object-fit:cover';d.append(a);}const t=document.createElement('span');t.textContent=p.name + (p.isHost?' · ведущий':'') + (p.online===false?' · оффлайн':'');d.append(t); $('players').append(d); });
   if(r.status === 'lobby'){ show('room',false); $('hostPanel').classList.toggle('hidden',!isHost); $('guestPanel').classList.toggle('hidden',isHost); if(isHost) renderSearchControls(); return; }
   if(r.status === 'selecting'){ show('ready',false); $('manualPicker').classList.toggle('hidden',!isHost); $('begin').classList.add('hidden'); if(isHost){ ['pickPlayer1','pickPlayer2'].forEach(id => { $(id).innerHTML = ''; (r.candidates||[]).forEach(p => { const o = document.createElement('option'); o.value=p.id; o.textContent=p.name; $(id).append(o); }); }); } return; }
   if(r.status === 'ready'){ show('ready',false); $('manualPicker').classList.add('hidden'); const name = id => r.players.find(p=>p.id===id)?.name||'Игрок'; $('readyPrev').textContent = r.message||''; $('readyRound').textContent = `Дуэль ${r.round} / ${r.totalRounds}`; $('readyCategory').textContent = r.category; $('readyPair').textContent = r.duel.map(name).join(' vs '); $('begin').classList.toggle('hidden',!isHost); $('readyWait').classList.toggle('hidden',isHost); return; }
