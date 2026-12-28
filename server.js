@@ -125,7 +125,7 @@ function publicRoom(room){
   if(room.status==='playing' && room.activeId && room.turnStartedAt){
     remaining[room.activeId]=Math.max(0,remaining[room.activeId]-(now-room.turnStartedAt));
   }
-  return {code:room.code,name:room.name||room.code,visibility:room.visibility||'private',hostId:room.hostId,players:players(room),categories:room.categories,status:room.status,passing:!!room.passing,paused:!!room.paused,category:room.category||'',round:(room.round||0)+1,totalRounds:room.rounds?.length||0,scores:candidatesOf(room).map(id=>({name:nameOf(room,id),wins:room.wins?.[id]||0})),credits:room.status==='finished'?room.credits||[]:[],playerMode:room.playerMode||'auto',candidates:candidatesOf(room).map(id=>({id,name:nameOf(room,id)})),imageIndex:room.imageIndex,winnerId:room.winnerId||null,loserId:room.loserId||null,
+  return {code:room.code,name:room.name||room.code,visibility:room.visibility||'private',hostId:room.hostId,players:players(room),categories:room.categories,status:room.status,passing:!!room.passing,paused:!!room.paused,category:room.category||'',availableCategories:room.availableCategories||[],votes:room.votes||{},round:(room.round||0)+1,totalRounds:room.rounds?.length||0,scores:candidatesOf(room).map(id=>({name:nameOf(room,id),wins:room.wins?.[id]||0})),credits:room.status==='finished'?room.credits||[]:[],playerMode:room.playerMode||'auto',candidates:candidatesOf(room).map(id=>({id,name:nameOf(room,id)})),imageIndex:room.imageIndex,winnerId:room.winnerId||null,loserId:room.loserId||null,
     deck:room.deck.map((x,i)=>({id:x.id,category:x.category,image:x.image,...(room.status==='finished'?{photographer:x.photographer,photoLink:x.photoLink,source:x.source}:{}),order:i+1})),
     duel:room.duel,activeId:room.activeId,remaining,passPenaltyMs:3000,message:room.message};
 }
@@ -136,23 +136,23 @@ function nameOf(room,id){return room.players.get(id)?.name||room.names?.[id]||'�
 function candidatesOf(room){return [...room.players.entries()].filter(([key,p])=>key!==room.hostId&&p.id!==room.hostId&&p.online!==false).map(([key,p])=>p.id||key);}
 function prepareDuel(room,previous=''){
   const ids=candidatesOf(room);
-  if(ids.length<2){room.status='finished';room.message=`${previous} Осталось меньше двух игроков.`;emitRoom(room);return;}
+  const available=(room.rounds||[]).filter(c=>!(room.usedCategories||[]).includes(c));
+  if(ids.length<2||!available.length){
+    room.status='finished';room.message=previous||'Все категории сыграны.';emitRoom(room);return;
+  }
   if(room.playerMode==='manual'&&!room.nextDuel){
-    room.duel=[];room.status='selecting';room.category=room.rounds[room.round];
-    room.deck=room.allDeck.filter(x=>x.category===room.category);
-    room.imageIndex=0;room.remaining={};room.activeId=null;room.turnStartedAt=null;
-    room.message=previous||'Ведущий выбирает игроков для раунда.';emitRoom(room);return;
+    room.duel=[];room.status='selecting';room.activeId=null;room.turnStartedAt=null;
+    room.message=previous||'Ведущий выбирает двух игроков.';emitRoom(room);return;
   }
   if(room.nextDuel){room.duel=room.nextDuel;room.nextDuel=null;}
   else {
-    // Автоматически выбираем тех, кто играл меньше всего.
     const order=ids.map(id=>({id,played:room.played[id]||0,r:Math.random()})).sort((a,b)=>a.played-b.played||a.r-b.r);
     room.duel=[order[0].id,order[1].id];
   }
-  room.category=room.rounds[room.round];
-  room.deck=room.allDeck.filter(x=>x.category===room.category);
-  room.imageIndex=0;room.remaining={[room.duel[0]]:60000,[room.duel[1]]:60000};room.activeId=null;room.turnStartedAt=null;room.status='ready';
-  room.message=previous;emitRoom(room);
+  room.status='voting';room.category='';room.deck=[];room.imageIndex=0;
+  room.remaining={};room.activeId=null;room.turnStartedAt=null;room.votes={};
+  room.availableCategories=available;
+  room.message=previous||'Два игрока выбирают категорию.';emitRoom(room);
 }
 function endDuel(room,winnerId,text){
   stopClock(room);room.activeId=null;room.turnStartedAt=null;
@@ -161,7 +161,10 @@ function endDuel(room,winnerId,text){
   for(const id of room.duel)room.played[id]=(room.played[id]||0)+1;
   room.credits.push(...room.deck.slice(0,room.imageIndex+1).map(x=>({photographer:x.photographer,photoLink:x.photoLink,source:x.source})));
   const message=`${text} Победитель дуэли: ${nameOf(room,winnerId)}!`;
-  if(room.round+1<room.rounds.length){room.round++;prepareDuel(room,message);return;}
+  room.usedCategories=room.usedCategories||[];
+  if(room.category&&!room.usedCategories.includes(room.category))room.usedCategories.push(room.category);
+  room.round=room.usedCategories.length;
+  if(room.round<room.rounds.length){room.nextDuel=null;prepareDuel(room,message);return;}
   room.status='finished';room.message=message;emitRoom(room);
 }
 function finish(room,loserId){endDuel(room,room.duel.find(id=>id!==loserId),`Время игрока ${nameOf(room,loserId)} закончилось.`);}
@@ -434,7 +437,7 @@ io.on('connection',socket=>{
   socket.on('game:start',(_,cb)=>{
     const room=[...rooms.values()].find(r=>r.hostId===socket.id);if(!room||room.status!=='lobby')return cb?.({error:'Начать игру может только ведущий.'});
     if(candidatesOf(room).length<2)return cb?.({error:`Для дуэли нужны ведущий и 2 игрока. Сейчас игроков: ${candidatesOf(room).length}. Переподключи участников, если кто-то отображается в комнате, но не учитывается.`});if(room.deck.length<1)return cb?.({error:'Сначала найди хотя бы одну картинку.'});
-    room.allDeck=room.deck;room.rounds=[...new Set(room.allDeck.map(x=>x.category))];room.round=0;room.wins={};room.played={};room.credits=[];
+    room.allDeck=room.deck;room.rounds=[...new Set(room.allDeck.map(x=>x.category))];room.round=0;room.usedCategories=[];room.votes={};room.wins={};room.played={};room.credits=[];
     room.names=Object.fromEntries([...room.players.values()].map(p=>[p.id,p.name]));
     room.nextDuel=null;prepareDuel(room);cb?.({ok:true});
   });
@@ -445,12 +448,29 @@ io.on('connection',socket=>{
     if(ids.length!==2||ids[0]===ids[1]||ids.some(id=>!candidatesOf(room).includes(id)))return cb?.({error:'Выбери двух разных игроков из списка.'});
     room.nextDuel=ids;prepareDuel(room,`Ведущий выбрал: ${nameOf(room,ids[0])} и ${nameOf(room,ids[1])}.`);cb?.({ok:true});
   });
+  socket.on('category:vote',({category},cb)=>{
+    const room=[...rooms.values()].find(r=>r.status==='voting'&&r.duel?.includes(socket.id));
+    if(!room)return cb?.({error:'Голосовать могут только два выбранных игрока.'});
+    const choice=String(category||'');
+    if(!(room.availableCategories||[]).includes(choice))return cb?.({error:'Эта категория уже недоступна.'});
+    room.votes=room.votes||{};room.votes[socket.id]=choice;
+    if(room.duel.every(id=>room.votes[id])){
+      const [a,b]=room.duel.map(id=>room.votes[id]);
+      const chosen=a===b?a:(Math.random()<0.5?a:b);
+      room.category=chosen;room.deck=room.allDeck.filter(x=>x.category===chosen);
+      room.imageIndex=0;room.remaining={[room.duel[0]]:60000,[room.duel[1]]:60000};
+      room.activeId=null;room.turnStartedAt=null;room.status='ready';
+      room.message=a===b?`Оба игрока выбрали «${chosen}».`:`Голоса разделились. Случайно выбрана категория «${chosen}».`;
+      delete room.availableCategories;room.votes={};
+    }
+    emitRoom(room);cb?.({ok:true});
+  });
   // Часы запускаются только по кнопке ведущего.
   socket.on('duel:begin',(_,cb)=>{
     const room=[...rooms.values()].find(r=>r.hostId===socket.id&&r.status==='ready');if(!room)return cb?.({error:'Сейчас нельзя начать дуэль.'});
     room.status='playing';
     const [a,b]=room.duel;startTurn(room,a,`Первый ход — ${nameOf(room,a)}!`);
-    room.clock=setInterval(()=>{if(room.status!=='playing'||!room.activeId||!room.turnStartedAt)return;const left=room.remaining[room.activeId]-(Date.now()-room.turnStartedAt);if(left<=0){room.remaining[room.activeId]=0;finish(room,room.activeId);}else io.to(room.code).emit('timer:tick',{activeId:room.activeId,remaining:{...room.remaining,[room.activeId]:left}});},100);
+    room.clock=setInterval(()=>{if(room.status!=='playing'||room.paused||!room.activeId||!room.turnStartedAt)return;const left=room.remaining[room.activeId]-(Date.now()-room.turnStartedAt);if(left<=0){room.remaining[room.activeId]=0;finish(room,room.activeId);}else io.to(room.code).emit('timer:tick',{activeId:room.activeId,remaining:{...room.remaining,[room.activeId]:left}});},100);
     cb?.({ok:true});
   });
   socket.on('game:pause',(_,cb)=>{
@@ -471,8 +491,11 @@ io.on('connection',socket=>{
     if(!room||!['playing','ready','selecting'].includes(room.status))return cb?.({error:'Пропустить раунд может только ведущий.'});
     stopClock(room);settleActive(room);room.paused=false;room.passing=false;
     room.activeId=null;room.turnStartedAt=null;room.winnerId=null;room.loserId=null;
-    if((room.round||0)+1<(room.rounds||[]).length){
-      room.round++;room.nextDuel=null;prepareDuel(room,'Ведущий пропустил раунд.');
+    room.usedCategories=room.usedCategories||[];
+    if(room.category&&!room.usedCategories.includes(room.category))room.usedCategories.push(room.category);
+    room.round=room.usedCategories.length;
+    if(room.round<room.rounds.length){
+      room.nextDuel=null;prepareDuel(room,'Ведущий пропустил раунд.');
     }else{
       room.status='finished';room.message='Игра завершена: ведущий пропустил последний раунд.';emitRoom(room);
     }

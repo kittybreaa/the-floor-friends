@@ -284,6 +284,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="card" style="text-align:center">
       <p id="readyPrev" class="muted"></p><div id="readyRound" class="turn"></div>
       <h2 id="readyCategory"></h2><h2 id="readyPair"></h2>
+      <div id="categoryVoting" class="hidden" style="margin:16px auto;max-width:560px">
+        <h3>Выберите категорию</h3><p class="muted">Голосуют только два выбранных игрока. Ведущий не голосует.</p>
+        <div id="categoryVoteOptions" class="chips" style="justify-content:center"></div>
+        <p id="categoryVoteStatus" class="muted"></p>
+      </div>
       <div id="manualPicker" class="hidden">
         <div class="toolbar" style="justify-content:center;margin:10px 0"><select id="pickPlayer1" style="max-width:220px"></select><select id="pickPlayer2" style="max-width:220px"></select></div>
         <button id="confirmPlayers" class="good" type="button">Подтвердить</button><p id="pickError" class="error"></p>
@@ -628,14 +633,27 @@ function drawTimer(data){
 socket.on('connect', () => { me = socket.id; refreshPublicRooms(); });
 socket.on('room:closed',()=>{try{sessionStorage.removeItem('tff_room_token');sessionStorage.removeItem('tff_room_code');}catch(e){}alert('Ведущий закрыл комнату.');location.reload();});
 socket.on('room:update', r => {
+  audioShow.status(r.status,r.paused);
+  if(r.status!=='playing'){['clock0','clock1'].forEach(id=>$(id).classList.remove('low','active'));}
   room = r; isHost = r.hostId === me;
   $('roomCode').textContent = r.code; $('role').textContent = isHost ? 'ВЕДУЩИЙ' : 'ИГРОК';
   $('players').innerHTML = ''; r.players.forEach(p => { const d = document.createElement('div'); d.className = 'player'; d.style.display='flex';d.style.alignItems='center';d.style.gap='9px';if(p.avatar){const a=document.createElement('img');a.src=p.avatar;a.alt='';a.style.cssText='width:34px;height:34px;border-radius:50%;object-fit:cover';d.append(a);}const t=document.createElement('span');t.textContent=p.name + (p.isHost?' · ведущий':'') + (p.online===false?' · оффлайн':'');d.append(t); $('players').append(d); });
   if(r.status === 'lobby'){ show('room',false); $('hostPanel').classList.toggle('hidden',!isHost); $('guestPanel').classList.toggle('hidden',isHost); if(isHost) renderSearchControls(); return; }
-  if(r.status === 'selecting'){ show('ready',false); $('manualPicker').classList.toggle('hidden',!isHost); $('begin').classList.add('hidden'); if(isHost){ ['pickPlayer1','pickPlayer2'].forEach(id => { $(id).innerHTML = ''; (r.candidates||[]).forEach(p => { const o = document.createElement('option'); o.value=p.id; o.textContent=p.name; $(id).append(o); }); }); } return; }
-  if(r.status === 'ready'){ show('ready',false); $('manualPicker').classList.add('hidden'); const name = id => r.players.find(p=>p.id===id)?.name||'Игрок'; $('readyPrev').textContent = r.message||''; $('readyRound').textContent = `Дуэль ${r.round} / ${r.totalRounds}`; $('readyCategory').textContent = r.category; $('readyPair').textContent = r.duel.map(name).join(' vs '); $('begin').classList.toggle('hidden',!isHost); $('readyWait').classList.toggle('hidden',isHost); return; }
-  if(r.status === 'finished'){ audioShow.status('finished',false); show('finished',false); const top = Math.max(0,...r.scores.map(p=>p.wins)), best = r.scores.filter(p=>top&&p.wins===top).map(p=>p.name); $('result').textContent = best.length ? 'Победитель: ' + best.join(', ') : 'Конец игры'; $('finalMessage').textContent = r.message || ''; $('credits').innerHTML = (r.credits||[]).map((x,i)=>`<div>${i+1}. ${safe(x.photographer||'')} · <a target="_blank" rel="noopener" href="${safe(x.photoLink||'')}">${safe(x.source||'Источник')}</a></div>`).join(''); return; }
-  audioShow.status(r.status,r.paused); audioShow.active(r.activeId); show('game',false); $('hostAnswer').classList.toggle('hidden',!isHost);
+  if(r.status === 'selecting'){ $('categoryVoting').classList.add('hidden'); show('ready',false); $('manualPicker').classList.toggle('hidden',!isHost); $('begin').classList.add('hidden'); if(isHost){ ['pickPlayer1','pickPlayer2'].forEach(id => { $(id).innerHTML = ''; (r.candidates||[]).forEach(p => { const o = document.createElement('option'); o.value=p.id; o.textContent=p.name; $(id).append(o); }); }); } return; }
+  if(r.status === 'voting'){
+    show('ready',false);$('manualPicker').classList.add('hidden');$('categoryVoting').classList.remove('hidden');
+    $('readyPrev').textContent=r.message||'Выбраны два игрока.';
+    $('readyRound').textContent=`Выбор категории · дуэль ${r.round}/${r.totalRounds}`;
+    $('readyCategory').textContent='';$('readyPair').textContent=(r.duel||[]).map(id=>r.players.find(p=>p.id===id)?.name||'Игрок').join(' vs ');
+    $('begin').classList.add('hidden');$('readyWait').classList.toggle('hidden',(r.duel||[]).includes(me));
+    $('categoryVoteOptions').innerHTML='';
+    (r.availableCategories||[]).forEach(cat=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=cat;b.disabled=!(r.duel||[]).includes(me)||(r.votes||{})[me]!=null;b.onclick=()=>socket.emit('category:vote',{category:cat},res=>{if(res?.error)err('readyError',res.error);});$('categoryVoteOptions').append(b);});
+    const votes=r.votes||{};$('categoryVoteStatus').textContent=`Голосов: ${Object.keys(votes).length}/2`;
+    return;
+  }
+  if(r.status === 'ready'){ $('categoryVoting').classList.add('hidden'); show('ready',false); $('manualPicker').classList.add('hidden'); const name = id => r.players.find(p=>p.id===id)?.name||'Игрок'; $('readyPrev').textContent = r.message||''; $('readyRound').textContent = `Дуэль ${r.round} / ${r.totalRounds}`; $('readyCategory').textContent = r.category; $('readyPair').textContent = r.duel.map(name).join(' vs '); $('begin').classList.toggle('hidden',!isHost); $('readyWait').classList.toggle('hidden',isHost); return; }
+  if(r.status === 'finished'){ audioShow.status('finished',false); ['clock0','clock1'].forEach(id=>$(id).classList.remove('low','active')); ['bar0','bar1'].forEach(id=>$(id).style.width='0%'); show('finished',false); const top = Math.max(0,...r.scores.map(p=>p.wins)), best = r.scores.filter(p=>top&&p.wins===top).map(p=>p.name); $('result').textContent = best.length ? 'Победитель: ' + best.join(', ') : 'Конец игры'; $('finalMessage').textContent = r.message || ''; $('credits').innerHTML = (r.credits||[]).map((x,i)=>`<div>${i+1}. ${safe(x.photographer||'')} · <a target="_blank" rel="noopener" href="${safe(x.photoLink||'')}">${safe(x.source||'Источник')}</a></div>`).join(''); return; }
+  audioShow.active(r.activeId); show('game',false); $('hostAnswer').classList.toggle('hidden',!isHost);
   $('pauseGame').classList.toggle('hidden',!isHost); $('skipRound').classList.toggle('hidden',!isHost);
   $('pauseGame').textContent = r.paused ? '▶ Продолжить' : 'Ⅱ Пауза';
   (r.duel||[]).forEach((id,i)=>{ $('name'+i).textContent = r.players.find(x=>x.id===id)?.name||'Игрок'; });
