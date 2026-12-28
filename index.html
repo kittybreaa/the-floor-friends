@@ -147,7 +147,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .credit{font-size:13px;color:var(--muted);margin-top:8px}
 #result{font-family:var(--font-display);font-size:clamp(30px,5.5vw,48px);color:var(--gold)}
 #reveal{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:min(640px,92%);text-align:center;padding:18px 22px;border-radius:18px;background:#10153a;border:2px solid var(--gold);font-family:var(--font-display);font-size:clamp(22px,4.5vw,32px);font-weight:800;pointer-events:none;animation:pop .25s ease-out}
-#mute{position:fixed;right:16px;top:16px;z-index:5;padding:9px 14px}
+#audioControls{position:fixed;right:16px;top:16px;z-index:5;display:flex;gap:7px}#audioControls button{padding:9px 12px;font-size:13px}
 @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @media(max-width:760px){
   main{padding:14px 14px 48px}
@@ -159,7 +159,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
-<button id="mute" class="secondary" aria-label="Звук">🔊</button>
+<div id="audioControls"><button id="musicToggle" class="secondary" type="button" aria-label="Музыка">🎵 Вкл.</button><button id="fxToggle" class="secondary" type="button" aria-label="Звуковые эффекты">🔊 Вкл.</button></div>
 <div id="reveal" class="hidden" role="status"></div>
 <main>
   <nav id="historyNav" class="hidden">
@@ -316,6 +316,75 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script>
 const socket = io();
 const $ = id => document.getElementById(id);
+
+// Оригинальная музыкальная тема и короткие шоу-эффекты на Web Audio API.
+const audioShow = (() => {
+  let ctx = null, musicOn = true, fxOn = true, musicTimer = null, step = 0;
+  let lastActive = null, wasPlaying = false, lastTickSecond = null;
+  const notes = [196,246.94,293.66,369.99,293.66,246.94,220,293.66,329.63,392,329.63,293.66,246.94,293.66,369.99,440];
+  function init(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!ctx) ctx = new AC();
+    if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(freq, duration=.16, type='sine', volume=.045, delay=0){
+    const c=init(); if(!c) return;
+    const t=c.currentTime+delay, o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(volume,t+.018);
+    g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+duration+.03);
+  }
+  function chord(root){
+    tone(root,.42,'triangle',.018);
+    tone(root*1.25,.42,'sine',.012,.025);
+    tone(root*1.5,.42,'sine',.01,.05);
+  }
+  function tickMusic(){
+    if(!musicOn || !ctx || ctx.state!=='running') return;
+    const n=notes[step%notes.length];
+    tone(n,.22,'triangle',.018);
+    if(step%4===0) tone([98,110,82,92][Math.floor(step/4)%4],.34,'sine',.028);
+    if(step%8===0) chord([196,220,164,185][Math.floor(step/8)%4]);
+    step++;
+  }
+  function startMusic(){
+    init(); if(!musicOn || musicTimer) return;
+    step=0; tickMusic(); musicTimer=setInterval(tickMusic,250);
+  }
+  function stopMusic(){ if(musicTimer){clearInterval(musicTimer);musicTimer=null;} }
+  function setMusic(v){musicOn=v; if(v && wasPlaying) startMusic(); else stopMusic(); updateButtons();}
+  function setFx(v){fxOn=v; updateButtons();}
+  function updateButtons(){
+    const m=$('musicToggle'), f=$('fxToggle');
+    if(m){m.textContent=musicOn?'🎵 Вкл.':'🎵 Выкл.';m.setAttribute('aria-pressed',String(musicOn));}
+    if(f){f.textContent=fxOn?'🔊 Вкл.':'🔇 Выкл.';f.setAttribute('aria-pressed',String(fxOn));}
+  }
+  function effect(kind){ if(!fxOn) return; init();
+    if(kind==='start'){tone(392,.13,'triangle',.05);tone(523.25,.18,'triangle',.05,.12);tone(659.25,.28,'triangle',.055,.25);}
+    else if(kind==='turn'){tone(660,.1,'square',.025);tone(880,.16,'triangle',.035,.09);}
+    else if(kind==='correct'){tone(523.25,.13,'triangle',.05);tone(659.25,.13,'triangle',.05,.12);tone(783.99,.28,'triangle',.06,.24);}
+    else if(kind==='wrong'){tone(220,.22,'sawtooth',.035);tone(164.81,.3,'sawtooth',.03,.15);}
+    else if(kind==='pass'){tone(440,.1,'square',.025);tone(330,.16,'square',.025,.12);}
+    else if(kind==='finish'){tone(392,.2,'triangle',.05);tone(493.88,.2,'triangle',.05,.18);tone(587.33,.2,'triangle',.05,.36);tone(783.99,.5,'triangle',.06,.54);}
+    else if(kind==='tick'){tone(880,.055,'sine',.018);}
+  }
+  function status(status, paused){
+    const playing=status==='playing' && !paused;
+    if(playing && !wasPlaying){wasPlaying=true;startMusic();effect('start');}
+    else if(!playing && wasPlaying){wasPlaying=false;stopMusic();}
+    if(status==='finished'){effect('finish');}
+  }
+  function active(id){if(id && lastActive && id!==lastActive) effect('turn');lastActive=id;}
+  function countdown(left){const sec=Math.ceil(left/1000);if(sec>0 && sec<=5 && sec!==lastTickSecond) effect('tick');lastTickSecond=sec<=5?sec:null;}
+  $('musicToggle').onclick=()=>{init();setMusic(!musicOn);};
+  $('fxToggle').onclick=()=>{init();setFx(!fxOn);};
+  document.addEventListener('pointerdown',()=>{if(ctx && ctx.state==='suspended')ctx.resume().catch(()=>{});},{passive:true});
+  updateButtons();
+  return {effect,status,active,countdown};
+})();
 let roomToken = '';
 try { roomToken = sessionStorage.getItem('tff_room_token') || ''; $('joinCode').value = sessionStorage.getItem('tff_room_code') || ''; } catch(e){}
 let cats = [], room = null, me = null, isHost = false, deck = [], searchBusy = false, loadedPack = null;
@@ -465,7 +534,7 @@ $('searchAll').onclick = async () => {
 
 async function syncDeck(){
   const chosen = deck.filter(x => x.keep && hasImage(x)).map(({ keep, ...x }) => ({ ...x }));
-  $('startGame').disabled = chosen.length < 2;
+  $('startGame').disabled = chosen.length < 1;
   for(const item of chosen){
     if(/^https:\/\//i.test(item.image)){
       try{
@@ -514,8 +583,8 @@ socket.on('room:update', r => {
   if(r.status === 'lobby'){ show('room',false); $('hostPanel').classList.toggle('hidden',!isHost); $('guestPanel').classList.toggle('hidden',isHost); if(isHost) renderSearchControls(); return; }
   if(r.status === 'selecting'){ show('ready',false); $('manualPicker').classList.toggle('hidden',!isHost); $('begin').classList.add('hidden'); if(isHost){ ['pickPlayer1','pickPlayer2'].forEach(id => { $(id).innerHTML = ''; (r.candidates||[]).forEach(p => { const o = document.createElement('option'); o.value=p.id; o.textContent=p.name; $(id).append(o); }); }); } return; }
   if(r.status === 'ready'){ show('ready',false); $('manualPicker').classList.add('hidden'); const name = id => r.players.find(p=>p.id===id)?.name||'Игрок'; $('readyPrev').textContent = r.message||''; $('readyRound').textContent = `Дуэль ${r.round} / ${r.totalRounds}`; $('readyCategory').textContent = r.category; $('readyPair').textContent = r.duel.map(name).join(' vs '); $('begin').classList.toggle('hidden',!isHost); $('readyWait').classList.toggle('hidden',isHost); return; }
-  if(r.status === 'finished'){ show('finished',false); const top = Math.max(0,...r.scores.map(p=>p.wins)), best = r.scores.filter(p=>top&&p.wins===top).map(p=>p.name); $('result').textContent = best.length ? 'Победитель: ' + best.join(', ') : 'Конец игры'; $('finalMessage').textContent = r.message || ''; $('credits').innerHTML = (r.credits||[]).map((x,i)=>`<div>${i+1}. ${safe(x.photographer||'')} · <a target="_blank" rel="noopener" href="${safe(x.photoLink||'')}">${safe(x.source||'Источник')}</a></div>`).join(''); return; }
-  show('game',false); $('hostAnswer').classList.toggle('hidden',!isHost);
+  if(r.status === 'finished'){ audioShow.status('finished',false); show('finished',false); const top = Math.max(0,...r.scores.map(p=>p.wins)), best = r.scores.filter(p=>top&&p.wins===top).map(p=>p.name); $('result').textContent = best.length ? 'Победитель: ' + best.join(', ') : 'Конец игры'; $('finalMessage').textContent = r.message || ''; $('credits').innerHTML = (r.credits||[]).map((x,i)=>`<div>${i+1}. ${safe(x.photographer||'')} · <a target="_blank" rel="noopener" href="${safe(x.photoLink||'')}">${safe(x.source||'Источник')}</a></div>`).join(''); return; }
+  audioShow.status(r.status,r.paused); audioShow.active(r.activeId); show('game',false); $('hostAnswer').classList.toggle('hidden',!isHost);
   $('pauseGame').classList.toggle('hidden',!isHost); $('skipRound').classList.toggle('hidden',!isHost);
   $('pauseGame').textContent = r.paused ? '▶ Продолжить' : 'Ⅱ Пауза';
   (r.duel||[]).forEach((id,i)=>{ $('name'+i).textContent = r.players.find(x=>x.id===id)?.name||'Игрок'; });
@@ -524,11 +593,11 @@ socket.on('room:update', r => {
   $('gameStatus').textContent = (r.paused ? 'ПАУЗА · ' : '') + (r.message || ''); drawTimer({ activeId:r.activeId, remaining:r.remaining });
 });
 socket.on('host:answer', d => { if(isHost && d?.answer && room?.status==='playing'){ $('hostAnswer').textContent = 'Ответ: ' + d.answer; $('hostAnswer').classList.remove('hidden'); } else $('hostAnswer').classList.add('hidden'); });
-socket.on('timer:tick', drawTimer);
+socket.on('timer:tick', d => { audioShow.active(d.activeId); audioShow.countdown(d.remaining?.[d.activeId] ?? 60000); drawTimer(d); });
 let revealTimer;
-socket.on('reveal', d => { const b = $('reveal'); b.textContent = (d.kind==='pass'?'Пас: ':d.kind==='correct'?'Верно: ':'Ответ: ') + d.answer; b.classList.remove('hidden'); clearTimeout(revealTimer); revealTimer = setTimeout(() => b.classList.add('hidden'), 3000); });
+socket.on('reveal', d => { audioShow.effect(d.kind==='correct'?'correct':d.kind==='wrong'?'wrong':d.kind==='pass'?'pass':'turn'); const b = $('reveal'); b.textContent = (d.kind==='pass'?'Пас: ':d.kind==='correct'?'Верно: ':'Ответ: ') + d.answer; b.classList.remove('hidden'); clearTimeout(revealTimer); revealTimer = setTimeout(() => b.classList.add('hidden'), 3000); });
 function safe(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-let muted = false; $('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; };
+
 
 // Галерея и редактор паков
 let draft = { name:'', author:'', categories:[] };
