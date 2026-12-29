@@ -450,7 +450,33 @@ const SCREENS = ['home','createScreen','joinScreen','packs','editor','room','rea
 let historyStack = ['home'], pos = 0, navLock = false;
 
 function paint(id){ SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('historyNav').classList.toggle('hidden', id === 'home'); $('navBack').disabled = pos <= 0; $('navForward').disabled = pos >= historyStack.length - 1; }
-function show(id, track = true){ const cur = SCREENS.find(s => !$(s).classList.contains('hidden')); if(track && id !== cur && !navLock){ historyStack = historyStack.slice(0, pos + 1); historyStack.push(id); pos++; } paint(id); }
+function show(id, track = true){
+  const cur=SCREENS.find(s=>!$(s).classList.contains('hidden'));
+  if(track&&id!==cur&&!navLock){historyStack=historyStack.slice(0,pos+1);historyStack.push(id);pos++;}
+  paint(id);writeRoute(id,!track);
+}
+
+const routeForScreen = id => ({
+  home:'/', createScreen:'/', joinScreen:'/', room: room?.code ? `/room/${encodeURIComponent(room.code)}` : '/',
+  ready: room?.code ? `/room/${encodeURIComponent(room.code)}` : '/',
+  game: room?.code ? `/room/${encodeURIComponent(room.code)}` : '/',
+  finished: room?.code ? `/room/${encodeURIComponent(room.code)}` : '/',
+  packs:'/packs', editor:'/packcreator'
+}[id] || '/');
+function writeRoute(id, replace=false){
+  const next=routeForScreen(id);
+  if(location.pathname!==next){
+    (replace?history.replaceState:history.pushState).call(history,{screen:id},'',next);
+  }
+}
+function screenFromPath(){
+  const p=decodeURIComponent(location.pathname);
+  if(/^\/room\/[A-Z0-9]{5}$/i.test(p))return 'joinScreen';
+  if(p==='/packcreator')return 'editor';
+  if(p==='/packs')return 'packs';
+  return 'home';
+}
+
 function smoothNav(btn, ev, action){
   const r = btn.getBoundingClientRect();
   btn.style.setProperty('--rx', ((ev?.clientX ?? r.left + r.width / 2) - r.left) + 'px');
@@ -458,8 +484,8 @@ function smoothNav(btn, ev, action){
   btn.classList.remove('ripple'); void btn.offsetWidth; btn.classList.add('ripple', 'pressed');
   setTimeout(() => { btn.classList.remove('pressed'); action(); }, 140);
 }
-$('navBack').onclick = () => { if(pos > 0){ pos--; navLock = true; paint(historyStack[pos]); navLock = false; } };
-$('navForward').onclick = () => { if(pos < historyStack.length - 1){ pos++; navLock = true; paint(historyStack[pos]); navLock = false; } };
+$('navBack').onclick = () => { if(pos > 0){ pos--; navLock = true; paint(historyStack[pos]); navLock = false; writeRoute(historyStack[pos],true); } };
+$('navForward').onclick = () => { if(pos < historyStack.length - 1){ pos++; navLock = true; paint(historyStack[pos]); navLock = false; writeRoute(historyStack[pos],true); } };
 $('navHome').onclick = () => show('home');
 $('menuCreate').onclick=e=>smoothNav($('menuCreate'),e,()=>{err('createError','');show('createScreen');$('hostName').focus();});
 $('menuJoin').onclick=e=>smoothNav($('menuJoin'),e,()=>{err('joinError','');show('joinScreen');$('joinName').focus();refreshPublicRooms();});
@@ -499,10 +525,18 @@ loadProfile();
 function profileOpen(open){$('profileCard').style.display=open?'block':'none';$('profileToggle').setAttribute('aria-expanded',String(open));}
 $('profileToggle').onclick=()=>profileOpen($('profileCard').style.display==='none');$('profileClose').onclick=()=>profileOpen(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')profileOpen(false);});
-function remember(r){roomToken=r.token||roomToken;try{sessionStorage.setItem('tff_room_token',roomToken);sessionStorage.setItem('tff_room_code',r.code);}catch(e){}}
+function remember(r){
+  roomToken=r.token||roomToken;
+  try{sessionStorage.setItem('tff_room_token',roomToken);sessionStorage.setItem('tff_room_code',r.code);}catch(e){}
+  const path=`/room/${encodeURIComponent(r.code)}`;
+  if(location.pathname!==path)history.pushState({screen:'room'},'',path);
+}
 $('create').onclick=()=>{err('createError','');if(!cats.length)return err('createError','Выбери пак или впиши категорию.');socket.emit('room:create',{name:profileName($('hostName').value),avatar:profileAvatar,roomName:$('roomName').value,visibility:$('roomVisibility').value,categories:cats,packItems:loadedPack?.items||[],playerMode:$('playerMode').value,mode:$('gameMode').value,teamCount:Number($('teamCount').value)},r=>{if(r?.error)return err('createError',r.error);deck=[];$('gallery').textContent='';remember(r);});};
 $('join').onclick=()=>{err('joinError','');const code=$('joinCode').value.trim().toUpperCase();socket.emit('room:join',{name:profileName($('joinName').value),avatar:profileAvatar,code,token:roomToken},r=>{if(r?.error)return err('joinError',r.error);remember(r);});};
-function forget(){try{sessionStorage.removeItem('tff_room_token');sessionStorage.removeItem('tff_room_code');}catch(e){}location.reload();}
+function forget(){
+  try{sessionStorage.removeItem('tff_room_token');sessionStorage.removeItem('tff_room_code');}catch(e){}
+  room=null;history.replaceState({screen:'home'},'','/');historyStack=['home'];pos=0;show('home',false);
+}
 function leaveRoom(){if(!confirm('Выйти из комнаты?'))return;socket.emit('room:leave',{},forget);setTimeout(forget,1200);}
 $('leaveRoom').onclick=$('leaveDuringGame').onclick=$('leaveReady').onclick=leaveRoom;$('exit').onclick=()=>{socket.emit('room:leave',{},forget);setTimeout(forget,1200);};
 async function wikiBatch(items){
@@ -736,6 +770,41 @@ $('importPack').onchange=async e=>{
     draft={name:String(d.name||''),author:String(d.author||''),categories};openEditor();
   }catch(error){err('editorError',error.message);}
 };
+
+// Deep-link entry: room URLs open the join screen with the code prefilled.
+(function initDeepLink(){
+  const p=decodeURIComponent(location.pathname);
+  const match=p.match(/^\/room\/([A-Z0-9]{5})$/i);
+  if(match){
+    $('joinCode').value=match[1].toUpperCase();
+    historyStack=['home','joinScreen'];pos=1;paint('joinScreen');
+  }else if(p==='/packcreator'){
+    const saved=store.get('packDraft',null);
+    draft=saved?.categories?.length?saved:{name:'',author:'',categories:[]};
+    openEditor();
+  }else if(p==='/packs'){
+    openPacks();
+  }else{
+    history.replaceState({screen:'home'},'','/');
+  }
+})();
+window.addEventListener('popstate',()=>{
+  const path=decodeURIComponent(location.pathname);
+  const match=path.match(/^\/room\/([A-Z0-9]{5})$/i);
+  if(match){
+    $('joinCode').value=match[1].toUpperCase();
+    paint(room?'room':'joinScreen');
+    return;
+  }
+  const id=screenFromPath();
+  if(id==='editor'){
+    const saved=store.get('packDraft',null);
+    draft=saved?.categories?.length?saved:{name:'',author:'',categories:[]};
+    openEditor();
+  }else if(id==='packs')openPacks();
+  else{historyStack=['home'];pos=0;paint('home');}
+});
+
 </script>
 </body>
 </html>

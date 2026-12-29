@@ -12,6 +12,10 @@ const io = new Server(server,{maxHttpBufferSize:5e6});
 app.use(express.json({limit:'2mb'}));
 // Serve index.html from the project root (matches the GitHub layout used in the first version).
 app.get('/', (_req,res) => res.sendFile(path.join(__dirname,'index.html')));
+app.get(['/room/:code','/packcreator','/packs'], (_req,res) => {
+  res.set('Cache-Control','no-cache');
+  res.sendFile(path.join(__dirname,'index.html'));
+});
 app.get('/sample-pack.json', (_req,res) => res.sendFile(path.join(__dirname,'sample-pack.json')));
 
 // --- Галерея паков. Если задана MONGODB_URI, паки и картинки хранятся в MongoDB, иначе в файлах DATA_DIR. ---
@@ -43,7 +47,7 @@ app.get('/packimg/:id',async(req,res)=>{
       const doc=db&&await db.collection('images').findOne({_id:file});if(!doc)return res.sendStatus(404);
       fs.writeFileSync(full,Buffer.from(doc.data.buffer));
     }
-    res.set('Cache-Control','public, max-age=86400');res.set('X-Content-Type-Options','nosniff');res.type('image/jpeg').send(fs.readFileSync(full));
+    res.set('Cache-Control','public, max-age=31536000, immutable');res.set('X-Content-Type-Options','nosniff');res.type('image/jpeg').send(fs.readFileSync(full));
   }catch(e){console.error(e);res.sendStatus(500);}
 });
 const text=(v,n)=>String(v||'').trim().slice(0,n);
@@ -74,7 +78,7 @@ app.post('/api/upload',async(req,res)=>{
   }catch(e){console.error(e);return res.status(502).json({error:'Не удалось сохранить картинку. Попробуй ещё раз.'});}
   res.json({url:'/packimg/'+file});
 });
-app.get('/api/packs',(_req,res)=>res.json({packs:packs.map(p=>({id:p.id,name:p.name,author:p.author,words:p.items.length,categories:[...new Set(p.items.map(x=>x.category))]})).reverse()}));
+app.get('/api/packs',(_req,res)=>{res.set('Cache-Control','public, max-age=15');res.json({packs:packs.map(p=>({id:p.id,name:p.name,author:p.author,words:p.items.length,categories:[...new Set(p.items.map(x=>x.category))]})).reverse()});});
 app.get('/api/packs/:id',(req,res)=>{const p=packs.find(x=>x.id===req.params.id);if(!p)return res.status(404).json({error:'Пак не найден.'});res.json({id:p.id,name:p.name,author:p.author,items:p.items});});
 // Изменять и удалять пак может только тот, у кого есть его ключ (хранится в браузере автора).
 app.post('/api/packs',async(req,res)=>{
