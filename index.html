@@ -1,158 +1,366 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THE FLOOR: FRIENDS</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#080d2b;--panel:#121a47;--line:#2b3a85;--text:#f5f7ff;--muted:#a9b5e3;--accent:#4a66e8;--gold:#ffd24a;--green:#15936a;--red:#c03d5d;--f:'Montserrat',system-ui,sans-serif}
+:root{
+  color-scheme:dark;
+  --bg:#070817;--line:#33407a;--text:#f4f6ff;--muted:#aab3ca;
+  --purple:#7c5cff;--cyan:#4ee6ff;--gold:#ffd24a;--green:#69dfad;
+  --font-display:'Montserrat',system-ui,-apple-system,sans-serif;
+  --font-ui:'Inter',system-ui,-apple-system,sans-serif;
+}
 *{box-sizing:border-box}
-html{background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font:16px/1.45 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -5%,#27358f 0,var(--bg) 62%) fixed}
+body{
+  margin:0;color:var(--text);font:400 16px/1.5 var(--font-ui);min-height:100vh;
+  background:radial-gradient(ellipse at 50% -10%,#3b2a86 0,transparent 55%),
+    linear-gradient(#6d7cff12 1px,transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg,#6d7cff12 1px,transparent 1px) 0 0/48px 48px,var(--bg);
+}
+main{width:min(1380px,100%);margin:auto;padding:24px 28px 68px}
 .hidden{display:none!important}
-header{display:flex;gap:8px;align-items:center;padding:10px 14px;width:min(1080px,100%);margin:auto}
-header .logo{font:900 18px var(--f);letter-spacing:.12em;color:var(--gold);margin-right:auto;background:none;padding:0}
-header button{padding:8px 11px;background:#ffffff14;font-size:13px}
-main{width:min(1080px,100%);margin:auto;padding:6px 14px 70px}
-h1,h2,h3{font-family:var(--f);line-height:1.15;margin:0 0 10px}h2{font-size:21px}h3{font-size:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:12px 0}
-.narrow{max-width:520px;margin-inline:auto}.center{text-align:center}
-.muted{color:var(--muted)}.error{color:#ffa1b4;margin:8px 0}.error:empty{display:none}
-label{display:block;margin:12px 0 5px;color:var(--muted);font-size:14px}
-input,select{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:#0a1033;color:var(--text);font:inherit}
-button{border:0;border-radius:11px;padding:11px 16px;background:var(--accent);color:#fff;font:700 14px var(--f);cursor:pointer;transition:transform .12s,filter .12s}
-button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.secondary{background:#28377a}.good{background:var(--green)}.danger{background:var(--red)}
-.wide{width:100%;margin-top:16px;padding:15px;font-size:16px}
-a{color:#bccbff}summary{cursor:pointer;margin-top:12px;font-weight:600}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1;min-width:140px}
-.between{justify-content:space-between}.mid{justify-content:center}
-/* переключатели */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{background:#0a1033;border:2px solid var(--line);padding:12px}
-.seg button[aria-pressed=true]{background:var(--accent);border-color:#fff}
-/* главная */
-.hero{text-align:center;padding:5vh 0 20px}
-.hero .box{display:inline-block;border:4px solid #fff;padding:14px 40px;background:#1b2a85;box-shadow:0 0 60px #4a66e870}
-.hero h1{margin:0;font-size:clamp(40px,9vw,82px);letter-spacing:.08em}
-.hero p{color:var(--muted);font-size:17px}
-.menu{display:grid;gap:12px;max-width:460px;margin:0 auto}
-.menu button{padding:19px;font-size:19px;background:#ffffff12;border:1px solid #ffffff38}
-.menu button:first-child{background:var(--accent)}
-/* игроки: цвет задаётся переменной --c */
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.chip{--c:#8c9bd8;display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:99px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#0a1033);color:#fff;font:700 14px var(--f)}
-.chip i{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;display:grid;place-items:center;color:#0a1033;font-style:normal;font-size:13px}
-.chip small{font-weight:400;opacity:.75}.chip.off{opacity:.45}
-button.chip{cursor:pointer}button.chip.sel{background:var(--c);color:#0a1033}
-.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.team{--c:#8c9bd8;border:2px solid var(--c);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--c) 12%,transparent)}
-.team h3{color:var(--c)}.team select{width:auto;padding:4px;font-size:12px}
-.team .member{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:6px 0}
-.code{font:900 40px var(--f);letter-spacing:.2em;color:var(--gold)}
-/* табло категорий */
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
-.tile{position:relative;min-height:104px;font-size:clamp(16px,2.4vw,21px);text-transform:uppercase;background:linear-gradient(160deg,#2b45c4,#17267d);border:2px solid #7f96ff;border-radius:12px;overflow-wrap:anywhere}
-.tile:hover:not(:disabled){box-shadow:0 0 26px #7f96ff99}
-.tile:disabled{opacity:1}
-.tile.used{background:#0b1138;border-color:#222c66;color:#5b679c;text-decoration:line-through}
-.tile .marks{position:absolute;left:0;right:0;bottom:6px;display:flex;gap:4px;justify-content:center}
-.tile .marks b{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
-.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}
-.versus .side{--c:#8c9bd8;padding:16px 8px;border-radius:14px;background:var(--c);color:#0a1033;font:900 clamp(17px,3.5vw,28px) var(--f);overflow-wrap:anywhere}
-.versus em{font:900 22px var(--f);color:var(--gold);font-style:normal}
-/* дуэль */
-.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.clock{--c:#8c9bd8;position:relative;overflow:hidden;text-align:center;padding:10px 8px 14px;border-radius:14px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#0a1033);transition:.2s}
-.clock span{font:700 15px var(--f)}.clock strong{display:block;font:900 clamp(34px,9vw,60px)/1.1 var(--f);font-variant-numeric:tabular-nums}
-.clock.active{background:var(--c);color:#0a1033;box-shadow:0 0 34px var(--c);transform:scale(1.02)}
-.clock .bar{position:absolute;left:0;bottom:0;height:6px;width:100%;background:currentColor}
-.clock.low strong{animation:blink .8s infinite}@keyframes blink{50%{opacity:.35}}
-#gameImage{display:block;width:100%;height:min(54vh,520px);object-fit:contain;background:#04071c;border-radius:14px;margin:10px 0}
-.line{text-align:center;padding:8px;border-radius:10px;background:#0a1033;margin:8px 0}
-.actions{display:flex;gap:10px;margin-top:10px}.actions button{flex:1;padding:19px 6px;font-size:18px}
-/* картинки */
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:10px 0}
-.photo{background:#0a1033;border:1px solid var(--line);border-radius:12px;overflow:hidden}.photo.off{opacity:.45}
-.photo>img{display:block;width:100%;height:130px;object-fit:contain;background:#04071c}
-.photo .meta{padding:9px}.photo small{display:block;color:var(--muted)}.photo button{padding:6px 8px;font-size:12px;margin:6px 3px 0 0}.photo input{padding:8px}
-.variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;padding:8px}.variants button{margin:0!important}.variants img{width:100%;height:100px;object-fit:contain}
-.score{--c:#8c9bd8;display:flex;justify-content:space-between;padding:12px 16px;margin:8px 0;border-radius:12px;background:var(--c);color:#0a1033;font:900 18px var(--f)}
-#reveal{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;width:min(560px,92%);text-align:center;padding:16px;border-radius:16px;background:#10153a;border:3px solid var(--gold);font:900 clamp(22px,5vw,30px) var(--f);pointer-events:none}
-#profileCard{position:fixed;right:12px;top:58px;z-index:10;width:min(340px,calc(100vw - 24px));box-shadow:0 20px 50px #000a}
-@media(max-width:560px){.board{grid-template-columns:1fr 1fr}.tile{min-height:84px;font-size:15px}.actions{flex-direction:column}.card{padding:14px}header .logo{font-size:14px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Плавное появление экранов */
+section:not(.hidden){animation:screenEnter .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes screenEnter{
+  from{opacity:0;transform:translateY(12px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+#historyNav{display:flex;justify-content:center;gap:10px;margin:0 auto 20px}
+
+/* Главный экран во всю ширину */
+.home-hero{
+  min-height:calc(100vh - 96px);
+  width:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:30px;padding:18px 0;
+}
+.brand-box{
+  position:relative;display:inline-block;padding:24px 64px 20px;border-radius:20px;
+  background:linear-gradient(145deg,#2a2159aa,#101433d9);
+  box-shadow:0 22px 60px #0008,inset 0 1px 0 #ffffff1a;
+}
+.brand-box::before,.brand-box::after{content:"";position:absolute;width:30px;height:30px;border:3px solid var(--gold);pointer-events:none}
+.brand-box::before{left:-8px;top:-8px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.brand-box::after{right:-8px;bottom:-8px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.brand-box .top{display:block;font-family:var(--font-display);font-size:16px;font-weight:800;letter-spacing:.32em;color:#fff}
+.brand-box h1{
+  font-family:var(--font-display);font-size:clamp(46px,7.5vw,80px);line-height:1;margin:4px 0;
+  font-weight:900;letter-spacing:.04em;
+  background:linear-gradient(180deg,#fff 28%,var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 24px #ffd24a55);
+}
+.brand-box .sub{display:block;font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:.26em;color:var(--cyan);margin-top:4px}
+.brand-tagline{margin:12px 0 0;font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:.28em;color:var(--muted)}
+
+.mode-divider{
+  display:flex;align-items:center;gap:18px;width:min(920px,100%);
+  color:var(--muted);font-family:var(--font-display);font-size:12px;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;
+}
+.mode-divider::before,.mode-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#4e5c9a,transparent)}
+
+.menu-stack{display:flex;flex-direction:column;gap:16px;width:min(920px,100%)}
+.menu-btn{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:18px;width:100%;
+  min-height:84px;padding:20px 32px;border-radius:16px;
+  border:1.5px solid var(--line);
+  background:linear-gradient(135deg,#1a2048ee,#0e1230ee);
+  color:var(--text);cursor:pointer;
+  font-family:var(--font-display);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .24s ease,filter .24s ease;
+}
+.menu-btn::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at var(--rx,50%) var(--ry,50%),#ffffff38,transparent 60%);
+  opacity:0;transition:opacity .45s ease;pointer-events:none;
+}
+.menu-btn.ripple::after{opacity:1;transition:none}
+.menu-btn:hover{transform:translateY(-3px);filter:brightness(1.14)}
+.menu-btn:active,.menu-btn.pressed{transform:scale(.982)}
+.menu-btn .ico{
+  flex:0 0 46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  font-size:22px;background:#ffffff12;border:1px solid #ffffff22;
+}
+.menu-btn .txt{
+  font-size:clamp(20px,2.5vw,28px);font-weight:800;
+  letter-spacing:.04em;text-transform:uppercase;line-height:1.15;
+}
+.menu-btn.purple{border-color:#9e7bffbb;box-shadow:0 0 30px #7c5cff36}
+.menu-btn.cyan{border-color:#4ee6ffaa;box-shadow:0 0 30px #4ee6ff2b}
+.menu-btn.gold{border-color:#ffd24aaa;box-shadow:0 0 30px #ffd24a26}
+
+.card{
+  background:linear-gradient(160deg,#1a2048ee,#0e1230ee);
+  border:1px solid var(--line);border-radius:20px;padding:24px 28px;margin:14px 0;
+  box-shadow:0 18px 45px #0006,inset 0 1px 0 #ffffff14;
+}
+.sub-screen{width:min(980px,100%);margin:0 auto}
+.card h2{margin:0 0 14px;font-family:var(--font-display);font-weight:800;letter-spacing:.02em}
+label{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}
+input,select{
+  width:100%;padding:12px 15px;border:1px solid var(--line);border-radius:12px;
+  background:#0b1020;color:var(--text);font:400 15px var(--font-ui);outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #4ee6ff22}
+
+/* Обычные кнопки — компактные, большие только на главном экране */
+button:not(.menu-btn){
+  border:0;border-radius:12px;padding:10px 16px;
+  background:linear-gradient(135deg,#8d6bff,#5b45e0);
+  color:#fff;font:700 14px var(--font-display);letter-spacing:.03em;
+  cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s ease;
+}
+button:not(.menu-btn):not(:disabled):hover{filter:brightness(1.14);transform:translateY(-1px)}
+button:not(.menu-btn):not(:disabled):active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#29345f}.good{background:linear-gradient(135deg,#19b884,#0d7a5a)}.danger{background:linear-gradient(135deg,#e0486a,#8c2342)}
+.row{display:flex;gap:10px;align-items:center}.row input{flex:1}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{background:#252b45;border:1px solid #3b4565;border-radius:99px;padding:6px 13px;font-size:14px}
+.code{font-family:var(--font-display);font-size:36px;letter-spacing:.2em;color:var(--cyan);font-weight:800}.players{display:flex;gap:10px;flex-wrap:wrap}
+.player{padding:11px 15px;border:1px solid var(--line);background:#101629;border-radius:14px}
+.error{color:#ff9dad;min-height:22px;margin:8px 0 0}.muted{color:var(--muted)}a{color:#b4aaff}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:12px}
+.photo-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d1323;transition:border-color .2s,transform .2s}
+.photo-card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.photo-card img{width:100%;height:155px;object-fit:cover;display:block}.photo-card .meta{padding:10px}
+.photo-card small{color:var(--muted);display:block}
+.photo-card button{padding:7px 11px;margin:6px 4px 0 0;font-size:12px}.photo-card.removed{opacity:.38}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.clock{position:relative;overflow:hidden;padding:18px;border-radius:16px;background:#0c1323;border:1px solid var(--line);text-align:center;transition:border-color .25s,box-shadow .25s}
+.clock.active{border:2px solid var(--gold);box-shadow:0 0 34px #ffd24a44}.clock strong{display:block;font-family:var(--font-display);font-size:clamp(34px,6vw,54px);font-variant-numeric:tabular-nums}
+.clock .bar{position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--cyan);transition:width .12s linear}
+.clock.low strong,.clock.low .bar{color:#ff6b7b;background:#ff6b7b}
+.turn{font-family:var(--font-display);color:var(--cyan);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.game-photo{width:100%;max-height:60vh;min-height:280px;object-fit:contain;background:#070a12;border:2px solid var(--line);border-radius:16px;margin-top:14px;animation:pop .32s cubic-bezier(.22,1,.36,1)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1;min-width:180px;padding:14px 18px;font-size:16px}
+.status{background:#0d1426;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}
+.credit{font-size:13px;color:var(--muted);margin-top:8px}
+#result{font-family:var(--font-display);font-size:clamp(30px,5.5vw,48px);color:var(--gold)}
+#reveal{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:min(640px,92%);text-align:center;padding:18px 22px;border-radius:18px;background:#10153a;border:2px solid var(--gold);font-family:var(--font-display);font-size:clamp(22px,4.5vw,32px);font-weight:800;pointer-events:none;animation:pop .25s ease-out}
+#audioControls{position:fixed;right:16px;top:16px;z-index:5;display:flex;gap:7px}#audioControls button{padding:9px 12px;font-size:13px}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(max-width:760px){
+  main{padding:14px 14px 48px}
+  .brand-box{padding:18px 28px 16px}
+  .menu-btn{min-height:70px;padding:16px 18px}
+  .card{padding:16px}
+  .duel{gap:8px}.clock{padding:10px}.code{font-size:28px}
+}
+
+/* цвета игроков и команд */
+.chip{--c:#8c9bd8;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 18%,#101629)}
+.chip i{width:24px;height:24px;border-radius:50%;background:var(--c) center/cover;display:grid;place-items:center;color:#0b1020;font:800 12px var(--font-display);font-style:normal}
+.chip small{opacity:.7}.chip.off{opacity:.45}
+button.chip:not(.menu-btn){background:color-mix(in srgb,var(--c) 18%,#101629);border:1.5px solid var(--c);border-radius:99px;padding:6px 13px}
+button.chip.sel:not(.menu-btn){background:var(--c);color:#0b1020}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.team{border:1.5px solid var(--c);border-radius:14px;padding:12px 15px;background:color-mix(in srgb,var(--c) 10%,#101629)}
+.team h3{margin:0 0 6px;color:var(--c);font-family:var(--font-display)}.team select{width:auto;padding:5px 8px;font-size:12px}
+.team .member{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
+.mid{justify-content:center}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+button.tile:not(.menu-btn){position:relative;min-height:96px;font-size:18px;text-transform:uppercase;overflow-wrap:anywhere;background:linear-gradient(135deg,#1a2048,#0e1230);border:1.5px solid #9e7bffbb;border-radius:16px;box-shadow:0 0 22px #7c5cff2b}
+button.tile:disabled{opacity:1}
+button.tile.used:not(.menu-btn){opacity:.35;text-decoration:line-through;box-shadow:none;border-color:var(--line)}
+button.tile.chosen:not(.menu-btn){border-color:var(--gold);box-shadow:0 0 34px #ffd24a55;color:var(--gold)}
+.tile .marks{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:5px;justify-content:center}
+.tile .marks b{width:13px;height:13px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.versus{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.versus .side{padding:12px 28px;border-radius:16px;border:2px solid var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 40%,transparent);background:#0c1323;font:800 22px var(--font-display)}
+.versus em{font:900 20px var(--font-display);font-style:normal;color:var(--gold)}
+.clock{--c:var(--line);border:2px solid var(--c)}.clock span{color:var(--c);font-weight:700}
+.clock.active{border:3px solid var(--c);background:color-mix(in srgb,var(--c) 24%,#0c1323);box-shadow:0 0 34px var(--c)}
+.clock.active span{color:#fff}.clock .bar{background:var(--c)}
+.score{display:flex;justify-content:space-between;gap:12px;max-width:520px;margin:8px auto;padding:11px 18px;border-radius:14px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#101629);font:800 17px var(--font-display)}
+.variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;padding:8px}.variants img{width:100%;height:90px;object-fit:contain}.variants button{margin:0}
+.photo-card input{margin:0}
+@media(max-width:760px){main{padding-top:64px}}
+@media(max-width:560px){.board{grid-template-columns:1fr 1fr}button.tile:not(.menu-btn){min-height:80px;font-size:14px}}
 </style>
 </head>
 <body>
-<header>
-<button class="logo" id="logo" type="button">THE FLOOR</button>
-<button id="musicToggle" type="button" aria-label="Музыка"></button><button id="fxToggle" type="button" aria-label="Звуковые эффекты"></button>
-<button id="profileToggle" type="button">👤 Профиль</button>
-</header>
-<div id="profileCard" class="card hidden"><div class="row between"><h2>Профиль</h2><button id="profileClose" class="secondary" type="button">✕</button></div>
-<img id="profileAvatarPreview" alt="" style="width:56px;height:56px;border-radius:50%;visibility:hidden">
-<label for="profileNick">Никнейм</label><input id="profileNick" maxlength="20">
-<label for="profileAvatarFile">Аватарка</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p id="profileError" class="error"></p></div>
+<button id="profileToggle" class="secondary" type="button" aria-expanded="false" style="position:fixed;left:16px;top:16px;z-index:8;padding:8px 12px;font-size:13px">👤 Профиль</button>
+<div id="audioControls"><button id="musicToggle" class="secondary" type="button" aria-label="Музыка">🎵 Вкл.</button><button id="fxToggle" class="secondary" type="button" aria-label="Звуковые эффекты">🔊 Вкл.</button></div>
 <div id="reveal" class="hidden" role="status"></div>
+<div class="card" id="profileCard" style="display:none;position:fixed;left:16px;top:62px;z-index:20;margin:0;width:min(360px,calc(100vw - 32px));max-width:360px;max-height:calc(100vh - 76px);overflow:auto;box-shadow:0 16px 48px #0009">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0">Твой профиль</h2><button id="profileClose" class="secondary" type="button" style="padding:5px 9px">✕</button></div>
+  <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap">
+    <img id="profileAvatarPreview" alt="Аватар" src="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #9b6bff;background:#242038;visibility:hidden">
+    <div style="flex:1;min-width:180px">
+      <label for="profileNick">Никнейм</label><input id="profileNick" maxlength="20" placeholder="Как тебя будут видеть">
+      <label for="profileAvatarFile">Аватарка</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    </div>
+  </div>
+  <p class="muted" style="margin:8px 0 0">Ник и аватар будут использоваться при создании комнаты и входе в игру.</p>
+  <p id="profileError" class="error"></p>
+</div>
 <main>
-<section id="home">
-<div class="hero"><div class="box"><h1>THE FLOOR</h1></div><p>Угадывай картинки, пока не кончилось время</p></div>
-<div class="menu"><button id="menuCreate" type="button">Создать игру</button><button id="menuJoin" type="button">Войти в игру</button><button id="openPacks" type="button">Паки</button></div>
-<details class="card narrow"><summary>Как играть</summary><p class="muted">Два игрока выбирают категорию и играют дуэль: у каждого 60 секунд. Угадал, и ход переходит сопернику. Пас стоит 3 секунды ожидания. У кого кончилось время, тот проиграл. Пока не вышли все, повторно не выходит никто (кроме случая, когда без этого не собрать пару).</p></details>
-</section>
+  <nav id="historyNav" class="hidden">
+    <button id="navBack" class="secondary" disabled>← Назад</button>
+    <button id="navForward" class="secondary" disabled>Вперёд →</button>
+    <button id="navHome" class="secondary">⌂ Главная</button>
+  </nav>
 
-<section id="createScreen" class="hidden"><div class="card narrow"><h2>Новая игра</h2>
-<label>Как играем</label><div class="seg" id="modeSeg"><button type="button" data-v="solo" aria-pressed="true">Каждый сам за себя</button><button type="button" data-v="teams" aria-pressed="false">Команды</button></div>
-<div id="teamCountBox" class="hidden"><label>Сколько команд</label><div class="seg" id="countSeg" style="grid-template-columns:1fr 1fr 1fr"><button type="button" data-v="2" aria-pressed="true">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button></div></div>
-<label for="hostName">Твоё имя (ты ведущий)</label><input id="hostName" maxlength="20">
-<label>Что играем</label><p id="packInfo" class="muted">Пак не выбран.</p><button id="choosePack" class="secondary" type="button">📦 Выбрать пак</button>
-<label for="catInput">или впиши категории сам</label><div class="row"><input id="catInput" placeholder="Например: животные"><button id="addCat" class="secondary" type="button">Добавить</button></div><div id="cats" class="chips"></div>
-<details><summary>Настройки комнаты</summary>
-<label for="playerMode">Кто выбирает дуэлянтов</label><select id="playerMode"><option value="auto">Сайт</option><option value="manual">Ведущий</option></select>
-<label for="roomName">Название</label><input id="roomName" maxlength="60">
-<label for="roomVisibility">Доступ</label><select id="roomVisibility"><option value="private">Только по коду</option><option value="public">Видна всем в списке</option></select>
-<label for="packFile">Пак из файла (.json)</label><input id="packFile" type="file" accept=".json,application/json"><p><a href="/sample-pack.json" download>Скачать пример</a></p></details>
-<p id="createError" class="error"></p><button id="create" class="good wide" type="button">Создать комнату</button></div></section>
+  <section id="home" class="home-hero">
+    <div>
+      <div class="brand-box">
+        <span class="top">THE</span><h1>FLOOR</h1><span class="sub">FRIENDS</span>
+      </div>
+      <p class="brand-tagline">ОНЛАЙН-ДУЭЛЬ ДЛЯ ДРУЗЕЙ</p>
+    </div>
+    
+<div class="mode-divider">Выберите режим игры</div>
+    <div class="menu-stack">
+      <button id="menuCreate" class="menu-btn purple" type="button"><span class="ico">👑</span><span class="txt">Создать комнату</span></button>
+      <button id="menuJoin" class="menu-btn cyan" type="button"><span class="ico">🔑</span><span class="txt">Войти в комнату</span></button>
+      <button id="openPacks" class="menu-btn gold" type="button"><span class="ico">📦</span><span class="txt">Галерея и редактор паков</span></button>
+    </div>
+  </section>
 
-<section id="joinScreen" class="hidden"><div class="card narrow"><h2>Войти в игру</h2>
-<label for="joinName">Твоё имя</label><input id="joinName" maxlength="20">
-<label for="joinCode">Код комнаты</label><input id="joinCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase">
-<p id="joinError" class="error"></p><button id="join" class="good wide" type="button">Войти</button></div>
-<div class="card narrow"><h3>Открытые комнаты</h3><div class="row"><input id="roomSearch" placeholder="Название или код"><button id="refreshRooms" class="secondary" type="button">Найти</button></div><div id="publicRooms" class="chips"></div></div></section>
+  <section id="createScreen" class="sub-screen hidden">
+    <div class="card">
+      <button id="createBack" class="secondary" type="button">← На главную</button>
+      <h2>Создать комнату · ведущий</h2>
+      <label>Название комнаты</label><input id="roomName" maxlength="60" placeholder="Вечерняя дуэль">
+      <label>Видимость</label>
+      <select id="roomVisibility">
+        <option value="private">Закрытая — только по коду</option>
+        <option value="public">Открытая — видна в списке при входе</option>
+      </select>
+      <label>Твоё имя</label><input id="hostName" maxlength="20" placeholder="Имя ведущего">
+      <label>Как играем</label>
+      <select id="gameMode">
+        <option value="solo">Каждый сам за себя</option>
+        <option value="teams">Команды</option>
+      </select>
+      <div id="teamCountBox" class="hidden"><label>Сколько команд</label><select id="teamCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+      <label>Режим выбора игроков</label>
+      <select id="playerMode">
+        <option value="auto">Автоматически</option>
+        <option value="manual">Вручную перед раундом</option>
+      </select>
+      <label>Категории (по одной)</label>
+      <div class="row"><input id="catInput" placeholder="Например: инструменты"><button id="addCat" type="button">Добавить</button></div>
+      <div id="cats" class="chips"></div>
+      <label>Или загрузить пак (.json)</label><input id="packFile" type="file" accept=".json,application/json">
+      <p id="packInfo" class="muted"></p>
+      <a href="/sample-pack.json" download>Скачать пример пака</a>
+      <p id="createError" class="error"></p>
+      <button id="create" class="good" style="width:100%;margin-top:12px" type="button">Создать комнату</button>
+    </div>
+  </section>
 
-<section id="packs" class="hidden"><div class="row between"><h2>Паки</h2><button id="newPack" class="good" type="button">+ Создать пак</button></div><p id="packsError" class="error"></p><div id="packList" class="teams"></div></section>
+  <section id="joinScreen" class="sub-screen hidden">
+    <div class="card">
+      <button id="joinBack" class="secondary" type="button">← На главную</button>
+      <h2>Войти в комнату</h2>
+      <label>Твоё имя</label><input id="joinName" maxlength="20" placeholder="Твоё имя">
+      <label>Код комнаты</label><input id="joinCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase">
+      <p id="joinError" class="error"></p>
+      <button id="join" class="good" style="width:100%;margin-top:12px" type="button">Войти</button>
+    </div>
+    <div class="card">
+      <h2>Открытые комнаты</h2>
+      <div class="row"><input id="roomSearch" placeholder="Поиск по названию или коду"><button id="refreshRooms" class="secondary" type="button">Найти</button></div>
+      <div id="publicRooms" class="players" style="margin-top:10px"></div>
+    </div>
+  </section>
 
-<section id="editor" class="hidden"><div class="card"><div class="row between"><h2>Редактор пака</h2><button id="editorBack" class="secondary" type="button">← К пакам</button></div>
-<label for="packName">Название</label><input id="packName" maxlength="80"><label for="packAuthor">Автор</label><input id="packAuthor" maxlength="30">
-<label for="newCatName">Новая категория</label><div class="row"><input id="newCatName" maxlength="60"><button id="addPackCat" type="button">Добавить</button></div>
-<details><summary>Открыть из файла</summary><input id="importPack" type="file" accept=".json,application/json"></details></div>
-<div id="editorCats"></div><p id="editorError" class="error"></p><div class="row"><button id="savePack" class="good" type="button">Опубликовать</button><button id="exportPack" class="secondary" type="button">Скачать копию</button></div></section>
+  <section id="packs" class="hidden">
+    <div class="toolbar"><button id="packsBack" class="secondary" type="button">← На главную</button><button id="newPack" class="good" type="button">+ Создать пак</button></div>
+    <p id="packsError" class="error"></p><div id="packList"></div>
+  </section>
 
-<section id="room" class="hidden">
-<div class="card center"><div class="muted">Код комнаты</div><div id="roomCode" class="code"></div><div class="row mid"><button id="copyCode" class="secondary" type="button">Скопировать</button><button id="leaveRoom" class="secondary" type="button">Выйти</button></div></div>
-<div class="card"><h2>Игроки</h2><p id="teamHint" class="muted"></p><div id="players"></div></div>
-<div id="hostPanel" class="card"><h2>Картинки</h2><div id="searchControls" class="chips"></div><div class="row"><button id="searchAll" type="button">Найти картинки</button><button id="startGame" class="good" disabled type="button">▶ Начать игру</button></div><p id="searchStatus" class="muted"></p><p id="roomError" class="error"></p><div id="gallery" class="gallery"></div><small><a href="https://www.pexels.com" target="_blank" rel="noopener">Photos provided by Pexels</a></small></div>
-<div id="guestPanel" class="card center hidden"><h3>Ждём, пока ведущий подготовит игру…</h3></div></section>
+  <section id="editor" class="hidden">
+    <div class="card">
+      <button id="editorBack" class="secondary" type="button">← К галерее</button>
+      <label>Название пака</label><input id="packName" maxlength="80">
+      <label>Автор</label><input id="packAuthor" maxlength="30">
+      <label>Новая категория</label>
+      <div class="row"><input id="newCatName" maxlength="60"><button id="addPackCat" type="button">Добавить</button></div>
+      <label>Открыть пак из файла</label><input id="importPack" type="file" accept=".json,application/json">
+    </div>
+    <div id="editorCats"></div>
+    <p id="editorError" class="error"></p>
+    <div class="toolbar"><button id="savePack" class="good" type="button">Опубликовать</button><button id="exportPack" class="secondary" type="button">Скачать .json</button></div>
+  </section>
 
-<section id="ready" class="hidden"><div class="card center">
-<p id="readyPrev" class="muted"></p><h2 id="readyRound"></h2>
-<div id="versus" class="versus"></div>
-<h3 id="boardTitle"></h3><div id="board" class="board"></div>
-<div id="manualPicker" class="hidden"><div id="pickList" class="chips mid"></div><button id="confirmPlayers" class="good" disabled type="button">Выпустить на дуэль</button></div>
-<button id="begin" class="good wide" type="button">▶ Начать дуэль</button>
-<p id="readyWait" class="muted"></p><div id="readyScores" class="chips mid"></div><p id="readyError" class="error"></p>
-<div class="row mid"><button id="skipReady" class="secondary" type="button">Пропустить →</button><button id="leaveReady" class="secondary" type="button">Выйти</button></div></div></section>
+  <section id="room" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <div><div class="muted">КОД КОМНАТЫ</div><div id="roomCode" class="code"></div></div>
+        <div id="role" class="muted"></div>
+        <button id="leaveRoom" class="secondary" type="button">Выйти</button>
+      </div>
+      <h2>Игроки</h2><p id="teamHint" class="muted"></p><div id="players"></div>
+    </div>
+    <div id="hostPanel" class="card">
+      <h2>Фотографии</h2>
+      <div id="searchControls" class="chips"></div>
+      <div class="toolbar"><button id="searchAll" type="button">Найти фото</button><button id="startGame" class="good" disabled type="button">К дуэлям</button></div>
+      <p id="searchStatus" class="muted"></p>
+      <p class="credit"><a href="https://www.pexels.com" target="_blank" rel="noopener">Photos provided by Pexels</a></p>
+      <div id="gallery" class="gallery"></div>
+      <p id="roomError" class="error"></p>
+    </div>
+    <div id="guestPanel" class="card hidden"><h2>Ожидание ведущего</h2></div>
+  </section>
 
-<section id="game" class="hidden">
-<div class="duel"><div id="clock0" class="clock"><span id="name0"></span><strong id="time0">60.0</strong><i class="bar" id="bar0"></i></div><div id="clock1" class="clock"><span id="name1"></span><strong id="time1">60.0</strong><i class="bar" id="bar1"></i></div></div>
-<div class="row between" style="margin-top:8px"><b id="category" style="color:var(--gold)"></b><span id="progress" class="muted"></span></div>
-<img id="gameImage" alt="Угадай, что на картинке">
-<div id="gameStatus" class="line"></div><div id="hostAnswer" class="line hidden"></div>
-<div class="actions"><button id="correct" class="good hidden" type="button">✓ Верно</button><button id="pass" class="secondary hidden" type="button">Пас · 3 с</button><button id="incorrect" class="danger hidden" type="button">✕ Неверно</button></div>
-<p id="gameError" class="error"></p>
-<div class="row mid" style="margin-top:14px"><button id="pauseGame" class="secondary hidden" type="button"></button><button id="skipRound" class="secondary hidden" type="button">Пропустить раунд</button><button id="leaveDuringGame" class="secondary" type="button">Выйти</button></div></section>
+  <section id="ready" class="hidden">
+    <div class="card" style="text-align:center">
+      <p id="readyPrev" class="muted"></p><div id="readyRound" class="turn"></div>
+      <div id="versus" class="versus"></div>
+      <h3 id="boardTitle"></h3><div id="board" class="board"></div>
+      <div id="manualPicker" class="hidden"><div id="pickList" class="chips mid"></div><button id="confirmPlayers" class="good" disabled type="button">Подтвердить</button></div>
+      <button id="begin" class="good" type="button">▶ Начать</button>
+      <p id="readyWait" class="muted"></p><div id="readyScores" class="chips mid"></div><p id="readyError" class="error"></p>
+      <div class="toolbar mid"><button id="skipReady" class="secondary" type="button">Пропустить →</button><button id="leaveReady" class="danger" type="button">Выйти</button></div>
+    </div>
+  </section>
 
-<section id="finished" class="hidden"><div class="card narrow center"><h1>Игра окончена</h1><h2 id="result" style="color:var(--gold)"></h2><div id="finalScores"></div><p id="finalMessage" class="muted"></p><button id="again" class="good wide" type="button">Сыграть ещё</button><button id="exit" class="secondary wide" type="button">На главную</button><details><summary>Авторы фото</summary><div id="credits" class="muted"></div></details></div></section>
+  <section id="game" class="hidden">
+    <div class="card">
+      <div class="duel">
+        <div id="clock0" class="clock"><span id="name0">Игрок 1</span><strong id="time0">60.0</strong><i class="bar" id="bar0"></i></div>
+        <div id="clock1" class="clock"><span id="name1">Игрок 2</span><strong id="time1">60.0</strong><i class="bar" id="bar1"></i></div>
+      </div>
+      <div id="gameStatus" class="status"></div>
+      <div class="row" style="justify-content:space-between"><span id="category" class="turn"></span><span id="progress" class="muted"></span></div>
+      <img id="gameImage" class="game-photo" alt="Фото">
+      <div id="photoCredit" class="credit"></div>
+      <div id="hostAnswer" class="status hidden"></div>
+      <div class="toolbar" style="margin-top:12px">
+        <button id="pauseGame" class="secondary hidden" type="button">Ⅱ Пауза</button>
+        <button id="skipRound" class="secondary hidden" type="button">Пропустить раунд →</button>
+        <button id="leaveDuringGame" class="danger" type="button">Выйти</button>
+      </div>
+      <div class="actions">
+        <button id="pass" class="danger" type="button">ПАС · 3 сек</button>
+        <button id="correct" class="good hidden" type="button">✓ Верно</button>
+        <button id="incorrect" class="danger hidden" type="button">✕ Неверно</button>
+      </div>
+      <p id="gameError" class="error"></p>
+    </div>
+  </section>
+
+  <section id="finished" class="hidden">
+    <div class="card" style="text-align:center">
+      <h1>ИГРА ОКОНЧЕНА</h1><h2 id="result"></h2><p id="finalMessage" class="muted"></p>
+      <div id="finalScores"></div>
+      <div class="toolbar mid" style="margin-top:14px"><button id="again" class="good" type="button">Сыграть ещё</button><button id="exit" type="button">На главную</button></div>
+      <div id="credits" class="credit"></div>
+    </div>
+  </section>
 </main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -238,14 +446,25 @@ const audioShow = (() => {
   updateButtons();
   return {effect,status,active,countdown};
 })();
-const SCREENS=['home','createScreen','joinScreen','packs','editor','room','ready','game','finished'];
-function show(id){const was=!$(id).classList.contains('hidden');SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));if(!was)scrollTo(0,0);}
-$('logo').onclick=()=>{if(!room)show('home');};
-$('menuCreate').onclick=()=>show('createScreen');
-$('menuJoin').onclick=()=>{show('joinScreen');refreshPublicRooms();};
-function segment(id,fn){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn?.(b.dataset.v);});}
-const value=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
-segment('modeSeg',v=>$('teamCountBox').classList.toggle('hidden',v!=='teams'));segment('countSeg');
+const SCREENS = ['home','createScreen','joinScreen','packs','editor','room','ready','game','finished'];
+let historyStack = ['home'], pos = 0, navLock = false;
+
+function paint(id){ SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('historyNav').classList.toggle('hidden', id === 'home'); $('navBack').disabled = pos <= 0; $('navForward').disabled = pos >= historyStack.length - 1; }
+function show(id, track = true){ const cur = SCREENS.find(s => !$(s).classList.contains('hidden')); if(track && id !== cur && !navLock){ historyStack = historyStack.slice(0, pos + 1); historyStack.push(id); pos++; } paint(id); }
+function smoothNav(btn, ev, action){
+  const r = btn.getBoundingClientRect();
+  btn.style.setProperty('--rx', ((ev?.clientX ?? r.left + r.width / 2) - r.left) + 'px');
+  btn.style.setProperty('--ry', ((ev?.clientY ?? r.top + r.height / 2) - r.top) + 'px');
+  btn.classList.remove('ripple'); void btn.offsetWidth; btn.classList.add('ripple', 'pressed');
+  setTimeout(() => { btn.classList.remove('pressed'); action(); }, 140);
+}
+$('navBack').onclick = () => { if(pos > 0){ pos--; navLock = true; paint(historyStack[pos]); navLock = false; } };
+$('navForward').onclick = () => { if(pos < historyStack.length - 1){ pos++; navLock = true; paint(historyStack[pos]); navLock = false; } };
+$('navHome').onclick = () => show('home');
+$('menuCreate').onclick=e=>smoothNav($('menuCreate'),e,()=>{err('createError','');show('createScreen');$('hostName').focus();});
+$('menuJoin').onclick=e=>smoothNav($('menuJoin'),e,()=>{err('joinError','');show('joinScreen');$('joinName').focus();refreshPublicRooms();});
+$('createBack').onclick=$('joinBack').onclick=$('packsBack').onclick=()=>show('home');
+$('gameMode').onchange=()=>$('teamCountBox').classList.toggle('hidden',$('gameMode').value!=='teams');
 function refreshPublicRooms(){socket.emit('rooms:list',{query:$('roomSearch').value},r=>{const root=$('publicRooms');root.textContent='';(r?.rooms||[]).forEach(item=>root.append(btn(`${item.name} · ${item.players} чел.`,'secondary',()=>{$('joinCode').value=item.code;$('join').click();})));if(!root.children.length)root.textContent='Открытых комнат нет.';});}
 $('refreshRooms').onclick=refreshPublicRooms;
 $('roomSearch').onkeydown=e=>{if(e.key==='Enter')refreshPublicRooms();};
@@ -277,14 +496,15 @@ $('profileAvatarFile').addEventListener('change',()=>{
 });
 function profileName(fallback){return $('profileNick').value.trim().slice(0,20)||fallback||'';}
 loadProfile();
-$('profileToggle').onclick=()=>$('profileCard').classList.toggle('hidden');$('profileClose').onclick=()=>$('profileCard').classList.add('hidden');
+function profileOpen(open){$('profileCard').style.display=open?'block':'none';$('profileToggle').setAttribute('aria-expanded',String(open));}
+$('profileToggle').onclick=()=>profileOpen($('profileCard').style.display==='none');$('profileClose').onclick=()=>profileOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')profileOpen(false);});
 function remember(r){roomToken=r.token||roomToken;try{sessionStorage.setItem('tff_room_token',roomToken);sessionStorage.setItem('tff_room_code',r.code);}catch(e){}}
-$('create').onclick=()=>{err('createError','');if(!cats.length)return err('createError','Выбери пак или впиши категорию.');socket.emit('room:create',{name:profileName($('hostName').value),avatar:profileAvatar,roomName:$('roomName').value,visibility:$('roomVisibility').value,categories:cats,packItems:loadedPack?.items||[],playerMode:$('playerMode').value,mode:value('modeSeg'),teamCount:Number(value('countSeg'))},r=>{if(r?.error)return err('createError',r.error);deck=[];$('gallery').textContent='';remember(r);});};
+$('create').onclick=()=>{err('createError','');if(!cats.length)return err('createError','Выбери пак или впиши категорию.');socket.emit('room:create',{name:profileName($('hostName').value),avatar:profileAvatar,roomName:$('roomName').value,visibility:$('roomVisibility').value,categories:cats,packItems:loadedPack?.items||[],playerMode:$('playerMode').value,mode:$('gameMode').value,teamCount:Number($('teamCount').value)},r=>{if(r?.error)return err('createError',r.error);deck=[];$('gallery').textContent='';remember(r);});};
 $('join').onclick=()=>{err('joinError','');const code=$('joinCode').value.trim().toUpperCase();socket.emit('room:join',{name:profileName($('joinName').value),avatar:profileAvatar,code,token:roomToken},r=>{if(r?.error)return err('joinError',r.error);remember(r);});};
 function forget(){try{sessionStorage.removeItem('tff_room_token');sessionStorage.removeItem('tff_room_code');}catch(e){}location.reload();}
 function leaveRoom(){if(!confirm('Выйти из комнаты?'))return;socket.emit('room:leave',{},forget);setTimeout(forget,1200);}
 $('leaveRoom').onclick=$('leaveDuringGame').onclick=$('leaveReady').onclick=leaveRoom;$('exit').onclick=()=>{socket.emit('room:leave',{},forget);setTimeout(forget,1200);};
-$('copyCode').onclick=()=>navigator.clipboard?.writeText(room.code).then(()=>{$('copyCode').textContent='Скопировано ✓';});
 async function wikiBatch(items){
   const found = new Map(); if(!items.length) return found;
   const params = new URLSearchParams({ action:'query', format:'json', origin:'*', redirects:'1', titles:items.map(x => x.answer.replace(/\|/g,' ')).join('|'), prop:'pageimages', piprop:'thumbnail|name', pithumbsize:'960', pilimit:'50' });
@@ -348,7 +568,7 @@ async function showVariants(x,i,card,button){
 function renderGallery(){
   $('gallery').textContent='';
   deck.forEach((x,i)=>{
-    const card=el('div','photo'+(x.keep?'':' off'));if(x.image){const img=el('img');img.src=x.image;img.alt=x.answer;card.append(img);}
+    const card=el('div','photo-card'+(x.keep?'':' removed'));if(x.image){const img=el('img');img.src=x.image;img.alt=x.answer;card.append(img);}
     const meta=el('div','meta');meta.append(el('b','',x.answer),el('small','',`${x.category} · ${x.source||''}`));
     const toggle=btn(x.keep?'Убрать':'Вернуть','secondary',()=>{x.keep=!x.keep;renderGallery();syncDeck();});toggle.disabled=!x.image;
     const other=btn('Другое фото','',()=>showVariants(x,i,card,other));
@@ -385,7 +605,7 @@ function scoreRows(){
   return room.players.filter(p=>!p.isHost).map(p=>({name:p.name,color:colorOf(p),wins:room.scores.find(s=>s.name===p.name)?.wins||0}));
 }
 function renderReady(){
-  const s=room.status,mine=room.duel.includes(me);show('ready');
+  const s=room.status,mine=room.duel.includes(me);show('ready',false);
   $('readyPrev').textContent=room.message||'';$('readyRound').textContent=`Раунд ${Math.min(room.round,room.totalRounds)} из ${room.totalRounds}`;
   const versus=$('versus');versus.textContent='';versus.classList.toggle('hidden',s==='selecting');
   room.duel.forEach((id,i)=>{const p=player(id);if(!p)return;const d=el('div','side',p.name+(id===me?' (ты)':''));d.style.setProperty('--c',colorOf(p));versus.append(d);if(!i)versus.append(el('em','','VS'));});
@@ -395,7 +615,7 @@ function renderReady(){
     const t=btn(c.name,'tile'+(c.used?' used':''),()=>ask('category:vote',{category:c.name},'readyError'));
     t.disabled=!(s==='voting'&&mine&&!c.used&&!room.votes[me]);
     if(s==='ready'&&!chosen&&!c.used)t.style.opacity=.35;
-    if(chosen)t.style.cssText='background:var(--gold);color:#0a1033;border-color:#fff';
+    if(chosen)t.classList.add('chosen');
     const marks=el('span','marks');Object.entries(room.votes).forEach(([id,cat])=>{if(cat===c.name&&player(id)){const b=el('b');b.style.setProperty('--c',colorOf(player(id)));marks.append(b);}});t.append(marks);board.append(t);
   });
   $('boardTitle').textContent=s==='voting'?(mine&&!room.votes[me]?'Выбери категорию!':'Дуэлянты выбирают категорию…'):s==='ready'?'Категория выбрана':'Категории';
@@ -412,7 +632,7 @@ function renderReady(){
   const scores=$('readyScores');scores.textContent='';scoreRows().forEach(r=>{const c=el('span','chip',`${r.name}: ${r.wins}`);c.style.setProperty('--c',r.color);scores.append(c);});
 }
 function renderFinished(){
-  show('finished');const rows=scoreRows().sort((a,b)=>b.wins-a.wins),top=rows[0]?.wins||0,best=rows.filter(r=>top&&r.wins===top).map(r=>r.name);
+  show('finished',false);const rows=scoreRows().sort((a,b)=>b.wins-a.wins),top=rows[0]?.wins||0,best=rows.filter(r=>top&&r.wins===top).map(r=>r.name);
   $('result').textContent=best.length>1?'Ничья: '+best.join(', '):best.length?'🏆 '+best[0]:'Без победителя';
   $('finalScores').textContent='';rows.forEach(r=>{const d=el('div','score');d.style.setProperty('--c',r.color);d.append(el('span','',r.name),el('span','',r.wins));$('finalScores').append(d);});
   $('finalMessage').textContent=room.message||'';$('again').classList.toggle('hidden',!isHost);
@@ -427,13 +647,13 @@ socket.on('room:closed',()=>{alert('Ведущий закрыл комнату.'
 socket.on('room:update',r=>{
   audioShow.status(r.status,r.paused);room=r;isHost=r.hostId===me;
   if(r.status==='lobby'){
-    show('room');$('roomCode').textContent=r.code;renderPlayers();$('hostPanel').classList.toggle('hidden',!isHost);$('guestPanel').classList.toggle('hidden',isHost);
+    show('room',false);$('roomCode').textContent=r.code;renderPlayers();$('hostPanel').classList.toggle('hidden',!isHost);$('guestPanel').classList.toggle('hidden',isHost);
     if(isHost){$('searchControls').textContent='';r.categories.forEach(c=>$('searchControls').append(el('span','chip',c)));if(!deck.length&&!searchBusy&&loadedPack?.items.every(hasImage))$('searchAll').click();}
     return;
   }
   if(['selecting','voting','ready'].includes(r.status))return renderReady();
   if(r.status==='finished')return renderFinished();
-  audioShow.active(r.activeId);show('game');
+  audioShow.active(r.activeId);show('game',false);
   r.duel.forEach((id,i)=>{const p=player(id);if(!p)return;$('name'+i).textContent=p.name+(id===me?' (ты)':'');$('clock'+i).style.setProperty('--c',colorOf(p));});
   $('category').textContent=r.category;$('progress').textContent=`Картинка ${r.imageIndex+1} из ${r.deck.length}`;
   const current=r.deck[r.imageIndex];if(current&&$('gameImage').getAttribute('src')!==current.image)$('gameImage').src=current.image;
@@ -479,7 +699,7 @@ function renderEditor(){
     head.append(title,btn('Удалить категорию','danger',()=>{if(!confirm('Удалить категорию со всеми словами?'))return;draft.categories.splice(ci,1);renderEditor();keepDraft();}));box.append(head);
     const grid=el('div','gallery');
     cat.words.forEach((w,wi)=>{
-      const card=el('div','photo');if(w.image){const im=el('img');im.src=w.image;im.alt=w.answer;card.append(im);}
+      const card=el('div','photo-card');if(w.image){const im=el('img');im.src=w.image;im.alt=w.answer;card.append(im);}
       const meta=el('div','meta'),inp=el('input');inp.placeholder='Ответ';inp.value=w.answer;inp.maxLength=100;inp.oninput=()=>{w.answer=inp.value;keepDraft();};
       const set=url=>{w.image=url;renderEditor();keepDraft();};
       const file=el('input','hidden');file.type='file';file.accept='image/*';file.onchange=async()=>{if(!file.files[0])return;try{err('editorError','');set(await uploadImage(file.files[0]));}catch(e){err('editorError',e.message);}};
@@ -492,7 +712,7 @@ function renderEditor(){
     box.append(grid,btn('+ Слово','good',()=>{cat.words.push({answer:'',image:''});renderEditor();keepDraft();}));root.append(box);
   });
 }
-$('openPacks').onclick=openPacks;$('choosePack').onclick=openPacks;$('editorBack').onclick=openPacks;
+$('openPacks').onclick=e=>smoothNav($('openPacks'),e,openPacks);$('editorBack').onclick=openPacks;
 $('newPack').onclick=()=>{const saved=store.get('packDraft',null);draft=saved?.categories?.length&&confirm('Продолжить незаконченный пак?')?saved:{name:'',author:'',categories:[]};openEditor();};
 $('packName').oninput=()=>{draft.name=$('packName').value;keepDraft();};$('packAuthor').oninput=()=>{draft.author=$('packAuthor').value;keepDraft();};
 $('addPackCat').onclick=()=>{const n=$('newCatName').value.trim();if(!n)return;if(draft.categories.length>=12)return err('editorError','Максимум 12 категорий.');draft.categories.push({name:n,words:[{answer:'',image:''}]});$('newCatName').value='';renderEditor();keepDraft();};
